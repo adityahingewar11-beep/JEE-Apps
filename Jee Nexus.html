@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Nexus v2 — Complete Main + Advanced Hub</title>
+  <style>
+    :root {
+      --bg-deep: #060a17;
+      --bg-panel: #0d142b;
+      --bg-card: rgba(18, 25, 54, 0.78);
+      --border: rgba(139, 92, 246, 0.30);
+      --text-main: #eef2ff;
+      --text-muted: #a5b4fc;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-pink: #c084fc;
+      --main-tag: #38bdf8;
+      --adv-tag: #f472b6;
+      --both-tag: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(139, 92, 246, 0.20), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(59, 130, 246, 0.20), transparent 45%),
+        var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 22px;
+      background: rgba(9, 14, 32, 0.90);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      background: linear-gradient(90deg, #93c5fd, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(13, 20, 43, 0.95);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: white;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.4);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      color: white;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: 0.18s;
+    }
+    .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px;
+      gap: 18px;
+    }
+
+    .view { display: none; width: 100%; gap: 18px; }
+    .view.active { display: flex; }
+
+    aside {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      max-height: calc(100vh - 105px);
+      overflow-y: auto;
+    }
+
+    .subject-pills, .filter-pills {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      flex: 1;
+      min-width: 64px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(13, 20, 43, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: rgba(139, 92, 246, 0.30);
+      border-color: var(--accent-pink);
+      color: white;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 23, 0.85);
+      color: var(--text-main);
+      margin-bottom: 12px;
+      outline: none;
+      font-size: 0.88rem;
+    }
+
+    .topic-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .topic-item:hover { background: rgba(139, 92, 246, 0.14); }
+    .topic-item.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(139, 92, 246, 0.30));
+      border-color: var(--accent-purple);
+    }
+    .topic-item .meta {
+      font-size: 0.70rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      gap: 6px;
+    }
+
+    .content-panel { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .topic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select.size-select {
+      background: rgba(7, 11, 24, 0.92);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-right: 5px;
+      margin-bottom: 6px;
+    }
+    .badge-cls { background: rgba(59, 130, 246, 0.22); border: 1px solid rgba(59, 130, 246, 0.45); color: #93c5fd; }
+    .badge-both { background: rgba(167, 139, 250, 0.22); border: 1px solid rgba(167, 139, 250, 0.5); color: #ddd6fe; }
+    .badge-main { background: rgba(56, 189, 248, 0.20); border: 1px solid rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    .badge-adv { background: rgba(244, 114, 182, 0.20); border: 1px solid rgba(244, 114, 182, 0.5); color: #fbcfe8; }
+
+    .subtopic-card {
+      background: rgba(9, 14, 32, 0.78);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 11px;
+    }
+
+    .subtopic-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subtopic-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+    .subtopic-title input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent-purple); cursor: pointer; }
+
+    .tip-box {
+      margin-top: 9px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.13);
+      border-left: 3px solid var(--accent-pink);
+      font-size: 0.84rem;
+      color: #f3e8ff;
+    }
+
+    .notes-output {
+      margin-top: 11px;
+      padding: 13px;
+      border-radius: 10px;
+      background: rgba(6, 10, 23, 0.92);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      line-height: 1.6;
+      font-size: 0.90rem;
+    }
+    .notes-meta {
+      font-size: 0.74rem;
+      color: var(--accent-pink);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink));
+      transition: width 0.25s;
+    }
+
+    /* Doubts Chat */
+    .chat-container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 116px);
+    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 84%; padding: 12px 15px; border-radius: 12px; line-height: 1.55; font-size: 0.92rem; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: white; }
+    .msg.ai { align-self: flex-start; background: rgba(13, 20, 43, 0.95); border: 1px solid var(--border); color: var(--text-main); }
+    .chat-input-bar { display: flex; gap: 10px; padding: 12px; border-top: 1px solid var(--border); background: rgba(9, 14, 32, 0.92); border-radius: 0 0 14px 14px; }
+    .chat-input-bar input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: rgba(6, 10, 23, 0.9); color: white; outline: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 7, 16, 0.8); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; width: 100%; max-width: 440px; }
+    .modal h3 { margin-bottom: 10px; }
+    .modal p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .modal input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-deep); color: white; margin-bottom: 14px; }
+
+    @media (max-width: 860px) {
+      main { flex-direction: column; }
+      aside { width: 100%; max-height: 280px; }
+      .view.active { flex-direction: column; }
+    }
+  
+    .notes-output h1 { font-size: 1.28rem; color: #c4b5fd; margin: 4px 0 8px; border-bottom: 1px solid rgba(139,92,246,0.35); padding-bottom: 6px; }
+    .notes-output h2 { font-size: 1.10rem; color: #93c5fd; margin: 16px 0 8px; }
+    .notes-output h3 { font-size: 0.98rem; color: #e9d5ff; margin: 12px 0 6px; }
+    .notes-output p { margin: 6px 0; }
+    .notes-output ul, .notes-output ol { margin: 6px 0 10px 22px; }
+    .notes-output li { margin: 4px 0; }
+    .notes-output hr { border: none; border-top: 1px solid rgba(139,92,246,0.28); margin: 14px 0; }
+    .notes-output table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; }
+    .notes-output th, .notes-output td { border: 1px solid rgba(139,92,246,0.32); padding: 7px 10px; text-align: left; }
+    .notes-output th { background: rgba(139,92,246,0.22); color: #f3e8ff; }
+    .notes-output .katex-display { overflow-x: auto; padding: 6px 0; }
+    .msg p { margin: 4px 0; }
+    .msg ul, .msg ol { margin: 4px 0 6px 20px; }
+    .msg .katex-display { overflow-x: auto; padding: 4px 0; }
+</style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="brand">✦ JEE Nexus v2 <span style="font-size:0.74rem;opacity:0.85;">Main + Advanced</span> <span style="font-size:0.74rem;color:#ddd6fe;-webkit-text-fill-color:#ddd6fe;font-weight:500;">• Made by Aditya Hingewar</span></div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('syllabus')">Syllabus & Notes</button>
+      <button class="tab-btn" onclick="switchTab('doubts')">AI Doubts</button>
+    </div>
+    <div class="header-actions">
+      <span id="overall-progress" style="font-size:0.82rem;color:var(--text-muted);">0% Done</span>
+      <button class="btn btn-ghost" onclick="openSettings()">⚙ API Key</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-syllabus" class="view active">
+      <aside>
+        <div class="subject-pills">
+          <button class="pill active" onclick="setSubject('Physics', this)">Physics</button>
+          <button class="pill" onclick="setSubject('Chemistry', this)">Chemistry</button>
+          <button class="pill" onclick="setSubject('Mathematics', this)">Maths</button>
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" onclick="setTrackFilter('ALL', this)">All</button>
+          <button class="pill" onclick="setTrackFilter('BOTH', this)">Both</button>
+          <button class="pill" onclick="setTrackFilter('MAIN', this)">Main Only</button>
+          <button class="pill" onclick="setTrackFilter('ADV', this)">Adv / Extra</button>
+        </div>
+        <input type="text" class="search-input" id="search-box" placeholder="Search any chapter or subtopic..." oninput="renderSidebar()" />
+        <div id="topic-list"></div>
+      </aside>
+
+      <div class="content-panel">
+        <div class="card" id="topic-detail"></div>
+      </div>
+    </section>
+
+    <section id="view-doubts" class="view">
+      <div class="card chat-container" style="padding:0;">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong>Gemini JEE Doubt Solver</strong>
+            <div style="font-size:0.78rem;color:var(--text-muted);" id="doubt-context-label">Context: All JEE Topics</div>
+          </div>
+          <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.8rem;" onclick="clearChat()">Clear</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">Ask any Physics, Chemistry, or Maths doubt! I'll use your currently selected chapter as context.</div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" id="doubt-input" placeholder="Ask a JEE Main or Advanced doubt..." onkeydown="if(event.key==='Enter') sendDoubt()" />
+          <button class="btn" onclick="sendDoubt()">Ask AI</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h3>Connect Gemini AI</h3>
+      <p>Paste your Gemini API key (saved locally in your browser's localStorage) to generate notes in Ultra Short, Short, or Detailed mode.</p>
+      <input type="password" id="api-key-input" placeholder="AIza..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+        <button class="btn" onclick="saveApiKey()">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;padding:12px 20px;font-size:0.8rem;color:var(--text-muted);border-top:1px solid var(--border);background:rgba(9,14,32,0.85);">
+    Made by Aditya Hingewar
+  </footer>
+
+  <script>
+    const SYLLABUS = {
+      Physics: [
+        { id: "p-1", cls: "11", track: "BOTH", title: "Units, Dimensions & Measurements", subtopics: [
+          { name: "SI Units & Dimensional Analysis", tip: "Eliminate wrong MCQ options using dimensional homogeneity." },
+          { name: "Significant Figures & Rounding Off", tip: "Addition keeps least decimals; multiplication keeps least sig figs." },
+          { name: "Error Propagation & Least Count", tip: "Errors always add; multiply % error by exponent." }
+        ]},
+        { id: "p-2", cls: "11", track: "BOTH", title: "Experimental Physics (Vernier, Screw Gauge, Lab)", subtopics: [
+          { name: "Vernier Calipers & Screw Gauge", tip: "Subtract positive zero error; add negative zero error." },
+          { name: "Simple Pendulum, Meter Bridge & Spherometer", tip: "Know graph slopes and least count formulas." }
+        ]},
+        { id: "p-3", cls: "11", track: "BOTH", title: "Kinematics (1D & 2D Motion)", subtopics: [
+          { name: "x-t, v-t, a-t Graphs & Calculus Kinematics", tip: "Area under v-t is signed displacement." },
+          { name: "Projectile Motion & Trajectory", tip: "Horizontal velocity is constant in gravity-only flight." },
+          { name: "Relative Velocity (River-Boat & Rain-Man)", tip: "Check drift condition when v_river > v_boat." }
+        ]},
+        { id: "p-4", cls: "11", track: "BOTH", title: "Laws of Motion & Constraint Dynamics", subtopics: [
+          { name: "Newton's Laws & Free Body Diagrams", tip: "Use inertial frames or add pseudo force ma_frame." },
+          { name: "Pulley & Wedge Constraints", tip: "String length conservation gives Σ T·a = 0." }
+        ]},
+        { id: "p-5", cls: "11", track: "BOTH", title: "Friction", subtopics: [
+          { name: "Static vs Kinetic vs Rolling Friction", tip: "Compute required friction first before comparing with μ_s N." }
+        ]},
+        { id: "p-6", cls: "11", track: "BOTH", title: "Circular Motion", subtopics: [
+          { name: "Centripetal, Tangential & Non-Uniform Circular Motion", tip: "Never draw centrifugal force inside an inertial FBD." },
+          { name: "Banking of Roads & Vertical Circle", tip: "Minimum speed at top of vertical loop is √(gR)." }
+        ]},
+        { id: "p-7", cls: "11", track: "BOTH", title: "Work, Energy & Power", subtopics: [
+          { name: "Work-Energy Theorem & Conservative Forces", tip: "W_net = ΔK holds even with non-conservative forces." },
+          { name: "Potential Energy Curves & Equilibrium", tip: "dU/dx = 0; d²U/dx² > 0 is stable equilibrium." }
+        ]},
+        { id: "p-8", cls: "11", track: "BOTH", title: "Centre of Mass, Momentum & Collisions", subtopics: [
+          { name: "COM & Cavity Method", tip: "Treat cavities as negative mass." },
+          { name: "Impulse, 1D/2D Collisions & Variable Mass", tip: "Apply e along the line of impact only." }
+        ]},
+        { id: "p-9", cls: "11", track: "BOTH", title: "Rotational Motion", subtopics: [
+          { name: "Moment of Inertia (Parallel & Perpendicular Axis)", tip: "Memorize standard rods, rings, discs, spheres." },
+          { name: "Torque, Angular Momentum & Pure Rolling", tip: "Use ICOR at contact point for quick torque balance." }
+        ]},
+        { id: "p-10", cls: "11", track: "BOTH", title: "Gravitation", subtopics: [
+          { name: "Universal Law, g Variation & Shell Theorem", tip: "Inside uniform hollow sphere, g = 0." },
+          { name: "Escape Velocity, Orbits & Kepler's Laws", tip: "Total bound energy E = -GMm/(2r) = -K." }
+        ]},
+        { id: "p-11", cls: "11", track: "BOTH", title: "Mechanical Properties of Solids (Elasticity)", subtopics: [
+          { name: "Stress, Strain, Hooke's Law & Moduli", tip: "Elastic rods act like springs of k = YA/L." }
+        ]},
+        { id: "p-12", cls: "11", track: "BOTH", title: "Mechanical Properties of Fluids", subtopics: [
+          { name: "Hydrostatics, Pascal & Archimedes", tip: "Buoyancy equals weight of displaced fluid." },
+          { name: "Continuity, Bernoulli & Viscosity", tip: "Terminal velocity ∝ r² for falling spheres." },
+          { name: "Surface Tension & Capillarity", tip: "Soap bubble excess pressure = 4T/R; drop = 2T/R." }
+        ]},
+        { id: "p-13", cls: "11", track: "BOTH", title: "Thermal Properties of Matter & Heat Transfer", subtopics: [
+          { name: "Thermal Expansion, Calorimetry & Radiation", tip: "Stefan-Boltzmann uses Kelvin temperature." }
+        ]},
+        { id: "p-14", cls: "11", track: "BOTH", title: "Thermodynamics", subtopics: [
+          { name: "Zeroth, First & Second Laws, Carnot Engine", tip: "Watch sign convention: Physics W = +PΔV." }
+        ]},
+        { id: "p-15", cls: "11", track: "BOTH", title: "Kinetic Theory of Gases (KTG)", subtopics: [
+          { name: "Gas Laws, RMS/Avg/Most Probable Speeds", tip: "v_rms : v_avg : v_mp = √3 : √(8/π) : √2." },
+          { name: "Equipartition & Degrees of Freedom", tip: "γ = 1 + 2/f." }
+        ]},
+        { id: "p-16", cls: "11", track: "BOTH", title: "Oscillations (SHM)", subtopics: [
+          { name: "SHM Equations, Energy, Springs & Pendulums", tip: "Phasor circle solves time intervals rapidly." }
+        ]},
+        { id: "p-17", cls: "11", track: "BOTH", title: "Waves & Sound", subtopics: [
+          { name: "Travelling Waves, Superposition & Standing Waves", tip: "End correction in organ pipes adds 0.6r per open end." },
+          { name: "Beats & Doppler Effect", tip: "Check sign of source/observer velocities relative to wave." }
+        ]},
+        { id: "p-18", cls: "12", track: "BOTH", title: "Electrostatics", subtopics: [
+          { name: "Coulomb's Law, Field, Potential & Dipoles", tip: "E = -dV/dr; equipotential surfaces are ⊥ to E." },
+          { name: "Gauss's Law & Conductors", tip: "Electric field inside cavity with no charge is zero." }
+        ]},
+        { id: "p-19", cls: "12", track: "BOTH", title: "Capacitance", subtopics: [
+          { name: "Parallel/Spherical/Cylindrical Capacitors & Dielectrics", tip: "Track whether battery stays connected or disconnected." }
+        ]},
+        { id: "p-20", cls: "12", track: "BOTH", title: "Current Electricity", subtopics: [
+          { name: "Ohm's Law, Kirchhoff, Wheatstone & Bridges", tip: "Nodal analysis cuts equation count." },
+          { name: "Cells, Internal Resistance & Galvanometer", tip: "Max power transfer when R = r." }
+        ]},
+        { id: "p-21", cls: "12", track: "BOTH", title: "Moving Charges & Magnetism", subtopics: [
+          { name: "Biot-Savart, Ampere's Law & Lorentz Force", tip: "Magnetic force does zero work on charge." }
+        ]},
+        { id: "p-22", cls: "12", track: "BOTH", title: "Magnetism & Matter", subtopics: [
+          { name: "Magnetic Dipole, Susceptibility & Hysteresis", tip: "Dia, Para, Ferro classification and Curie law." }
+        ]},
+        { id: "p-23", cls: "12", track: "BOTH", title: "Electromagnetic Induction (EMI)", subtopics: [
+          { name: "Faraday, Lenz's Law, Motional EMF & Inductance", tip: "Lenz's law enforces energy conservation." }
+        ]},
+        { id: "p-24", cls: "12", track: "BOTH", title: "Alternating Current (AC)", subtopics: [
+          { name: "Phasors, LCR Resonance, Quality Factor & Transformers", tip: "Power factor = cos(φ)." }
+        ]},
+        { id: "p-25", cls: "12", track: "BOTH", title: "Electromagnetic Waves", subtopics: [
+          { name: "Maxwell Displacement Current & EM Spectrum", tip: "E, B, and c are mutually perpendicular; E = cB." }
+        ]},
+        { id: "p-26", cls: "12", track: "BOTH", title: "Ray Optics & Optical Instruments", subtopics: [
+          { name: "Mirrors, Lenses, Prisms & Instruments", tip: "Stick strictly to Cartesian sign convention." }
+        ]},
+        { id: "p-27", cls: "12", track: "BOTH", title: "Wave Optics", subtopics: [
+          { name: "Huygens, YDSE, Thin Films & Diffraction", tip: "Path difference shifts with film refractive index." }
+        ]},
+        { id: "p-28", cls: "12", track: "BOTH", title: "Dual Nature of Radiation & Matter", subtopics: [
+          { name: "Photoelectric Effect & de Broglie Wavelength", tip: "hc ≈ 12400 eV·Å." }
+        ]},
+        { id: "p-29", cls: "12", track: "BOTH", title: "Atoms", subtopics: [
+          { name: "Bohr Model, Spectra & X-Rays", tip: "E_n = -13.6 Z²/n² eV." }
+        ]},
+        { id: "p-30", cls: "12", track: "BOTH", title: "Nuclei", subtopics: [
+          { name: "Mass Defect, Binding Energy, Fission & Fusion", tip: "R = R_0 A^(1/3)." }
+        ]},
+        { id: "p-31", cls: "12", track: "BOTH", title: "Semiconductor Electronics", subtopics: [
+          { name: "p-n Junction, Diodes, Rectifiers & Logic Gates", tip: "Check forward/reverse bias carefully." }
+        ]}
+      ],
+      Chemistry: [
+        { id: "c-1", cls: "11", track: "BOTH", title: "Some Basic Concepts of Chemistry (Mole Concept)", subtopics: [
+          { name: "Stoichiometry, Limiting Reagent & Concentrations", tip: "Equivalent method speeds up redox stoichiometry." }
+        ]},
+        { id: "c-2", cls: "11", track: "BOTH", title: "Structure of Atom", subtopics: [
+          { name: "Bohr, Quantum Mechanics, Orbitals & Nodes", tip: "Radial nodes = n - l - 1; angular = l." }
+        ]},
+        { id: "c-3", cls: "11", track: "BOTH", title: "Classification of Elements & Periodicity", subtopics: [
+          { name: "IE, EA, Electronegativity & Exceptions", tip: "IE: B < Be, O < N; EA: Cl > F." }
+        ]},
+        { id: "c-4", cls: "11", track: "BOTH", title: "Chemical Bonding & Molecular Structure", subtopics: [
+          { name: "VSEPR, Hybridization, MOT & Fajan's Rules", tip: "BO of 14e⁻ = 3; subtract 0.5 per deviation." }
+        ]},
+        { id: "c-5", cls: "11", track: "ADV", title: "States of Matter (Gases & Liquids)", subtopics: [
+          { name: "Ideal/Real Gases, van der Waals & Compressibility", tip: "Focus on core gas laws & KTG overlap for Main." }
+        ]},
+        { id: "c-6", cls: "11", track: "BOTH", title: "Chemical Thermodynamics", subtopics: [
+          { name: "Enthalpy, Entropy, Gibbs Energy & Hess's Law", tip: "Chemistry uses W = -PΔV." }
+        ]},
+        { id: "c-7", cls: "11", track: "BOTH", title: "Chemical Equilibrium", subtopics: [
+          { name: "Kp, Kc, Reaction Quotient & Le Chatelier", tip: "Inert gas at constant V has zero effect." }
+        ]},
+        { id: "c-8", cls: "11", track: "BOTH", title: "Ionic Equilibrium", subtopics: [
+          { name: "pH, Buffers, Hydrolysis & Ksp", tip: "Check common-ion suppression." }
+        ]},
+        { id: "c-9", cls: "11", track: "BOTH", title: "Redox Reactions", subtopics: [
+          { name: "Oxidation Numbers, Balancing & Titrations", tip: "n-factor depends on reaction medium." }
+        ]},
+        { id: "c-10", cls: "12", track: "BOTH", title: "Solutions", subtopics: [
+          { name: "Raoult's Law, Colligative Properties & van 't Hoff Factor", tip: "Never miss i for electrolytes." }
+        ]},
+        { id: "c-11", cls: "12", track: "BOTH", title: "Electrochemistry", subtopics: [
+          { name: "Galvanic Cells, Nernst, Conductance & Electrolysis", tip: "2.303 RT/F ≈ 0.0591 V at 298 K." }
+        ]},
+        { id: "c-12", cls: "12", track: "BOTH", title: "Chemical Kinetics", subtopics: [
+          { name: "Rate Law, Integrated Orders & Arrhenius Equation", tip: "t_99.9% ≈ 10 × t_1/2 for 1st order." }
+        ]},
+        { id: "c-13", cls: "12", track: "ADV", title: "Surface Chemistry", subtopics: [
+          { name: "Adsorption, Colloids & Catalysis", tip: "Important for Advanced/legacy reference checks." }
+        ]},
+        { id: "c-14", cls: "12", track: "ADV", title: "General Principles & Isolation of Elements (Metallurgy)", subtopics: [
+          { name: "Ellingham Diagram, Leaching & Refining", tip: "Track reducing agent crossover lines." }
+        ]},
+        { id: "c-15", cls: "11", track: "ADV", title: "Hydrogen & s-Block Elements", subtopics: [
+          { name: "Peroxides, Superoxides & Diagonal Relationships", tip: "Review for Advanced/reference coverage." }
+        ]},
+        { id: "c-16", cls: "12", track: "BOTH", title: "p-Block Elements (Groups 13–18)", subtopics: [
+          { name: "Trends, Oxoacids, Halides & Interhalogens", tip: "Back-bonding explains BF₃ Lewis acidity." }
+        ]},
+        { id: "c-17", cls: "12", track: "BOTH", title: "d- and f-Block Elements", subtopics: [
+          { name: "Transition Properties, KMnO₄, K₂Cr₂O₇ & Lanthanoids", tip: "Lanthanoid contraction equalizes 4d/5d radii." }
+        ]},
+        { id: "c-18", cls: "12", track: "BOTH", title: "Coordination Compounds", subtopics: [
+          { name: "IUPAC, Isomerism, VBT & Crystal Field Theory", tip: "Check spectrochemical ligand strength." }
+        ]},
+        { id: "c-19", cls: "11", track: "BOTH", title: "Purification & Characterization of Organic Compounds", subtopics: [
+          { name: "Chromatography, Lassaigne's Test & Dumas/Kjeldahl", tip: "Know exact precipitate colors." }
+        ]},
+        { id: "c-20", cls: "11", track: "BOTH", title: "Some Basic Principles of Organic Chemistry (GOC)", subtopics: [
+          { name: "IUPAC, Electronic Effects, Acidity/Basicity & Intermediates", tip: "Check ortho effect in benzoic acids." }
+        ]},
+        { id: "c-21", cls: "11", track: "BOTH", title: "Isomerism (Structural & Stereochemistry)", subtopics: [
+          { name: "Constitutional, Tautomerism, E/Z & R/S", tip: "Use POS/COS to rule out optical activity." }
+        ]},
+        { id: "c-22", cls: "11", track: "BOTH", title: "Hydrocarbons", subtopics: [
+          { name: "Alkanes, Alkenes, Alkynes & Aromatic Chemistry", tip: "Watch carbocation rearrangements." }
+        ]},
+        { id: "c-23", cls: "12", track: "BOTH", title: "Haloalkanes & Haloarenes", subtopics: [
+          { name: "SN1, SN2, E1, E2 & Grignard Reactions", tip: "Polar aprotic solvents favor SN2." }
+        ]},
+        { id: "c-24", cls: "12", track: "BOTH", title: "Alcohols, Phenols & Ethers", subtopics: [
+          { name: "Reimer-Tiemann, Kolbe, Lucas & Williamson Synthesis", tip: "Phenols are much stronger acids than alcohols." }
+        ]},
+        { id: "c-25", cls: "12", track: "BOTH", title: "Aldehydes, Ketones & Carboxylic Acids", subtopics: [
+          { name: "Aldol, Cannizzaro, Tollens/Fehling & HVZ", tip: "α-H is mandatory for Aldol condensation." }
+        ]},
+        { id: "c-26", cls: "12", track: "BOTH", title: "Organic Compounds Containing Nitrogen (Amines)", subtopics: [
+          { name: "Hoffmann Bromamide, Diazonium Salts & Carbylamine", tip: "Gas-phase basicity differs from aqueous." }
+        ]},
+        { id: "c-27", cls: "12", track: "BOTH", title: "Biomolecules", subtopics: [
+          { name: "Carbohydrates, Amino Acids, Proteins & Nucleic Acids", tip: "Zwitterion & isoelectric point basics." }
+        ]},
+        { id: "c-28", cls: "12", track: "ADV", title: "Polymers & Chemistry in Everyday Life", subtopics: [
+          { name: "Addition/Condensation Polymers & Drugs", tip: "Keep NCERT tables handy for reference." }
+        ]},
+        { id: "c-29", cls: "12", track: "MAIN", title: "Principles Related to Practical Chemistry", subtopics: [
+          { name: "Qualitative Salt Analysis & Volumetric Titrations", tip: "Memorize group reagents & flame tests." }
+        ]}
+      ],
+      Mathematics: [
+        { id: "m-1", cls: "11", track: "BOTH", title: "Sets, Relations & Functions", subtopics: [
+          { name: "Sets, Equivalence Relations, Domain/Range & Composition", tip: "Intersect domain constraints first." }
+        ]},
+        { id: "m-2", cls: "11", track: "BOTH", title: "Trigonometric Functions & Equations", subtopics: [
+          { name: "Identities, General Solutions & Inequalities", tip: "Check tan/sec domain exclusions." }
+        ]},
+        { id: "m-3", cls: "12", track: "BOTH", title: "Inverse Trigonometric Functions", subtopics: [
+          { name: "Principal Value Branches & Properties", tip: "Never simplify sin⁻¹(sin x) without range check." }
+        ]},
+        { id: "m-4", cls: "11", track: "BOTH", title: "Complex Numbers & Quadratic Equations", subtopics: [
+          { name: "Argand Plane, Roots of Unity & Location of Roots", tip: "Use D, f(k), and -b/2a together." }
+        ]},
+        { id: "m-5", cls: "11", track: "BOTH", title: "Matrices & Determinants", subtopics: [
+          { name: "Operations, Adjoint, Inverse & Systems of Equations", tip: "|adj A| = |A|^(n-1)." }
+        ]},
+        { id: "m-6", cls: "11", track: "BOTH", title: "Permutations & Combinations", subtopics: [
+          { name: "Counting Principles, Circular, Grouping & Derangements", tip: "Subtract overcounts via inclusion-exclusion." }
+        ]},
+        { id: "m-7", cls: "11", track: "BOTH", title: "Binomial Theorem", subtopics: [
+          { name: "General Term, Middle Term, Multinomial & Divisibility", tip: "Check greatest term ratio." }
+        ]},
+        { id: "m-8", cls: "11", track: "BOTH", title: "Sequences & Series", subtopics: [
+          { name: "AP, GP, HP, AGP, Telescoping & AM-GM", tip: "AM ≥ GM needs positive reals." }
+        ]},
+        { id: "m-9", cls: "12", track: "BOTH", title: "Limits, Continuity & Differentiability", subtopics: [
+          { name: "Indeterminate Forms, Series Expansions & LMVT/Rolle's", tip: "Taylor expansions beat repeated L'Hôpital." }
+        ]},
+        { id: "m-10", cls: "12", track: "BOTH", title: "Application of Derivatives (AOD)", subtopics: [
+          { name: "Monotonicity, Maxima/Minima & Curve Sketching", tip: "Include endpoints and cusps." }
+        ]},
+        { id: "m-11", cls: "12", track: "BOTH", title: "Indefinite Integration", subtopics: [
+          { name: "Substitution, By Parts, Partial Fractions & Standard Forms", tip: "Spot d(f(x)) patterns early." }
+        ]},
+        { id: "m-12", cls: "12", track: "BOTH", title: "Definite Integration", subtopics: [
+          { name: "Newton-Leibniz, King's Property, Walli's & Leibniz Rule", tip: "King's property solves tons of JEE integrals." }
+        ]},
+        { id: "m-13", cls: "12", track: "BOTH", title: "Differential Equations", subtopics: [
+          { name: "Order/Degree, Separable, Homogeneous & Linear ODEs", tip: "Find integrating factor carefully." }
+        ]},
+        { id: "m-14", cls: "11", track: "BOTH", title: "Straight Lines", subtopics: [
+          { name: "Forms, Angles, Family of Lines & Pair of Lines", tip: "Parametric form tracks signed distances." }
+        ]},
+        { id: "m-15", cls: "11", track: "BOTH", title: "Circles", subtopics: [
+          { name: "Equations, Tangents, Chords & Radical Axis", tip: "Use power of a point & geometry." }
+        ]},
+        { id: "m-16", cls: "11", track: "BOTH", title: "Parabola", subtopics: [
+          { name: "Standard/Parametric Forms, Tangents & Focal Chords", tip: "t₁t₂ = -1 for focal chord endpoints." }
+        ]},
+        { id: "m-17", cls: "11", track: "BOTH", title: "Ellipse", subtopics: [
+          { name: "Eccentricity, Foci, Auxiliary Circle & Director Circle", tip: "b² = a²(1 - e²) for a > b." }
+        ]},
+        { id: "m-18", cls: "11", track: "BOTH", title: "Hyperbola", subtopics: [
+          { name: "Asymptotes, Rectangular Hyperbola & Tangents", tip: "e² = 1 + b²/a²." }
+        ]},
+        { id: "m-19", cls: "12", track: "BOTH", title: "Vector Algebra", subtopics: [
+          { name: "Dot, Cross, Scalar/Vector Triple Products & Geometry", tip: "Use vectors to avoid heavy coordinates." }
+        ]},
+        { id: "m-20", cls: "12", track: "BOTH", title: "Three Dimensional Geometry", subtopics: [
+          { name: "Lines, Skew Distance, Angles & Planes (Adv)", tip: "Double-check cross product signs." }
+        ]},
+        { id: "m-21", cls: "12", track: "BOTH", title: "Probability", subtopics: [
+          { name: "Conditional, Bayes' Theorem, Binomial & Distributions", tip: "Draw sample/tree diagrams first." }
+        ]},
+        { id: "m-22", cls: "12", track: "MAIN", title: "Statistics", subtopics: [
+          { name: "Mean, Median, Variance & Standard Deviation", tip: "Variance is shift-invariant." }
+        ]}
+      ]
+    };
+
+    const NOTE_SIZE_CONFIG = {
+      ultra_short: {
+        label: "Ultra Short",
+        instruction: "Write ULTRA SHORT revision notes (max ~120 words). Even though ultra short, you MUST include ALL important topics, key formulas, and 1 trap. Use crisp bullet points."
+      },
+      short: {
+        label: "Short",
+        instruction: "Write SHORT revision notes (~250 words). Cover all important subtopics, core formulas, high-yield exceptions, and common mistakes."
+      },
+      detailed: {
+        label: "Detailed",
+        instruction: "Write DETAILED JEE Main + Advanced revision notes. Include every important concept, derivations/intuition, formulas, exceptions, edge cases, and 1 worked JEE-level example."
+      }
+    };
+
+    let state = {
+      subject: "Physics",
+      trackFilter: "ALL",
+      topicId: "p-1",
+      noteSize: localStorage.getItem("jee_note_size") || "short",
+      checked: JSON.parse(localStorage.getItem("jee_checked_v2") || "{}"),
+      notes: JSON.parse(localStorage.getItem("jee_notes_v2") || "{}"),
+      apiKey: localStorage.getItem("gemini_api_key") || ""
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", (tab === "syllabus" && i === 0) || (tab === "doubts" && i === 1));
+      });
+      document.getElementById("view-syllabus").classList.toggle("active", tab === "syllabus");
+      document.getElementById("view-doubts").classList.toggle("active", tab === "doubts");
+      updateDoubtContext();
+    }
+
+    function setSubject(subj, btn) {
+      state.subject = subj;
+      document.querySelectorAll(".subject-pills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const filtered = getFilteredTopics();
+      state.topicId = filtered[0] ? filtered[0].id : SYLLABUS[subj][0].id;
+      renderSidebar();
+      renderTopicDetail();
+    }
+
+    function setTrackFilter(track, btn) {
+      state.trackFilter = track;
+      document.querySelectorAll(".filter-pills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const filtered = getFilteredTopics();
+      if (filtered.length && !filtered.some(t => t.id === state.topicId)) {
+        state.topicId = filtered[0].id;
+      }
+      renderSidebar();
+      renderTopicDetail();
+    }
+
+    function getFilteredTopics() {
+      const q = (document.getElementById("search-box")?.value || "").toLowerCase();
+      return SYLLABUS[state.subject].filter(topic => {
+        const trackOk = state.trackFilter === "ALL" || topic.track === state.trackFilter;
+        const searchOk = topic.title.toLowerCase().includes(q) ||
+          topic.subtopics.some(s => s.name.toLowerCase().includes(q));
+        return trackOk && searchOk;
+      });
+    }
+
+    function getCurrentTopic() {
+      return SYLLABUS[state.subject].find(t => t.id === state.topicId) || SYLLABUS[state.subject][0];
+    }
+
+    function trackBadgeHtml(track) {
+      if (track === "BOTH") return `<span class="badge badge-both">Main + Adv</span>`;
+      if (track === "MAIN") return `<span class="badge badge-main">Main</span>`;
+      return `<span class="badge badge-adv">Adv / Reference</span>`;
+    }
+
+    function updateDoubtContext() {
+      const t = getCurrentTopic();
+      document.getElementById("doubt-context-label").textContent = `Context: ${state.subject} → ${t.title} (${t.track})`;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("topic-list");
+      const filtered = getFilteredTopics();
+      list.innerHTML = "";
+      filtered.forEach(topic => {
+        const done = topic.subtopics.filter((_, idx) => state.checked[`${topic.id}-${idx}`]).length;
+        const el = document.createElement("div");
+        el.className = "topic-item" + (topic.id === state.topicId ? " active" : "");
+        el.innerHTML = `
+          <div style="font-weight:600;font-size:0.86rem;">${topic.title}</div>
+          <div class="meta"><span>Cl.${topic.cls} • ${topic.track}</span><span>${done}/${topic.subtopics.length}</span></div>
+        `;
+        el.onclick = () => {
+          state.topicId = topic.id;
+          renderSidebar();
+          renderTopicDetail();
+        };
+        list.appendChild(el);
+      });
+      updateOverallProgress();
+    }
+
+    function updateOverallProgress() {
+      let total = 0, done = 0;
+      Object.values(SYLLABUS).flat().forEach(t => {
+        t.subtopics.forEach((_, idx) => {
+          total++;
+          if (state.checked[`${t.id}-${idx}`]) done++;
+        });
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("overall-progress").textContent = `${pct}% Done (${done}/${total})`;
+    }
+
+    function toggleCheck(key) {
+      state.checked[key] = !state.checked[key];
+      localStorage.setItem("jee_checked_v2", JSON.stringify(state.checked));
+      renderSidebar();
+      renderTopicDetail();
+    }
+
+    function onSizeChange(val) {
+      state.noteSize = val;
+      localStorage.setItem("jee_note_size", val);
+    }
+
+    function renderMarkdownAndMath(rawText) {
+      const text = String(rawText || "");
+      let html = "";
+      if (window.marked) {
+        html = marked.parse(text, { gfm: true, breaks: true });
+      } else {
+        html = `<pre style="white-space:pre-wrap;">${escapeHtml(text)}</pre>`;
+      }
+      return html;
+    }
+
+    function typesetMath(rootEl) {
+      if (!rootEl || !window.renderMathInElement) return;
+      try {
+        renderMathInElement(rootEl, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
+          ],
+          throwOnError: false
+        });
+      } catch (_) {}
+    }
+
+    function renderNoteBlock(key) {
+      const entry = state.notes[key];
+      if (!entry) return "";
+      const text = typeof entry === "string" ? entry : entry.text;
+      const sizeLabel = typeof entry === "string" ? "" : ` [${NOTE_SIZE_CONFIG[entry.size]?.label || entry.size}]`;
+      return `<div class="notes-output" data-note-key="${escapeHtml(key)}"><div class="notes-meta">AI Revision Notes${escapeHtml(sizeLabel)}</div><div class="notes-body">${renderMarkdownAndMath(text)}</div></div>`;
+    }
+
+    function renderTopicDetail() {
+      const topic = getCurrentTopic();
+      const done = topic.subtopics.filter((_, idx) => state.checked[`${topic.id}-${idx}`]).length;
+      const pct = Math.round((done / topic.subtopics.length) * 100);
+      const container = document.getElementById("topic-detail");
+
+      let html = `
+        <div class="topic-header">
+          <div>
+            <span class="badge badge-cls">${state.subject} • Class ${topic.cls}</span>
+            ${trackBadgeHtml(topic.track)}
+            <h2 style="font-size:1.38rem;">${topic.title}</h2>
+          </div>
+          <div class="note-controls">
+            <select class="size-select" onchange="onSizeChange(this.value)" title="Select notes size before generating">
+              <option value="ultra_short" ${state.noteSize === "ultra_short" ? "selected" : ""}>Size: Ultra Short</option>
+              <option value="short" ${state.noteSize === "short" ? "selected" : ""}>Size: Short</option>
+              <option value="detailed" ${state.noteSize === "detailed" ? "selected" : ""}>Size: Detailed</option>
+            </select>
+            <button class="btn" onclick="generateNotes('${topic.id}', '${topic.title.replace(/'/g, "\\'")}', true)">
+              ✦ Generate Notes
+            </button>
+          </div>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+        ${renderNoteBlock(topic.id)}
+      `;
+
+      topic.subtopics.forEach((sub, idx) => {
+        const key = `${topic.id}-${idx}`;
+        const isChecked = !!state.checked[key];
+        html += `
+          <div class="subtopic-card">
+            <div class="subtopic-top">
+              <label class="subtopic-title">
+                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck('${key}')" />
+                <span>${sub.name}</span>
+              </label>
+              <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.78rem;"
+                onclick="generateNotes('${key}', '${sub.name.replace(/'/g, "\\'")}', false)">
+                ✦ AI Notes (${NOTE_SIZE_CONFIG[state.noteSize].label})
+              </button>
+            </div>
+            ${sub.tip ? `<div class="tip-box"><strong>⚡ Special Tip:</strong> ${sub.tip}</div>` : ""}
+            ${renderNoteBlock(key)}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      typesetMath(container);
+      updateDoubtContext();
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function callGemini(prompt) {
+      if (!state.apiKey) {
+        openSettings();
+        throw new Error("Please add your Gemini API key first.");
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`API error (${res.status}): ${err}`);
+      }
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+    }
+
+    async function generateNotes(key, title, isFullTopic) {
+      const size = state.noteSize;
+      const cfg = NOTE_SIZE_CONFIG[size] || NOTE_SIZE_CONFIG.short;
+      state.notes[key] = { size, text: `Generating ${cfg.label} JEE revision notes with Gemini AI...` };
+      renderTopicDetail();
+
+      const prompt = `You are a JEE Main & Advanced mentor.
+Target: ${state.subject} ${isFullTopic ? "chapter" : "subtopic"}: "${title}".
+Length mode: ${cfg.instruction}`;
+
+      try {
+        const text = await callGemini(prompt);
+        state.notes[key] = { size, text };
+        localStorage.setItem("jee_notes_v2", JSON.stringify(state.notes));
+      } catch (e) {
+        state.notes[key] = { size, text: "⚠ " + e.message };
+      }
+      renderTopicDetail();
+    }
+
+    async function sendDoubt() {
+      const input = document.getElementById("doubt-input");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      appendMsg(q, "user");
+      const loader = appendMsg("Thinking...", "ai");
+
+      const t = getCurrentTopic();
+      const prompt = `You are a JEE Main & Advanced tutor. Current context: ${state.subject} -> ${t.title} (${t.track}).
+Answer clearly and concisely, flagging any formula or trap:
+${q}`;
+
+      try {
+        setMsgContent(loader, await callGemini(prompt), "ai");
+      } catch (e) {
+        setMsgContent(loader, "⚠ " + e.message, "ai");
+      }
+    }
+
+    function setMsgContent(div, text, role) {
+      if (role === "ai") {
+        div.innerHTML = renderMarkdownAndMath(text);
+        typesetMath(div);
+      } else {
+        div.textContent = text;
+      }
+    }
+
+    function appendMsg(text, role) {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      setMsgContent(div, text, role);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function clearChat() {
+      document.getElementById("chat-messages").innerHTML = `<div class="msg ai">Chat cleared. Ask your next JEE doubt!</div>`;
+    }
+    function openSettings() { document.getElementById("api-key-input").value = state.apiKey; document.getElementById("settings-modal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settings-modal").classList.remove("open"); }
+    function saveApiKey() { state.apiKey = document.getElementById("api-key-input").value.trim(); localStorage.setItem("gemini_api_key", state.apiKey); closeSettings(); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      typesetMath(document.getElementById("topic-detail"));
+      typesetMath(document.getElementById("chat-messages"));
+    });
+    renderSidebar();
+    renderTopicDetail();
+  </script>
+</body>
+</html>
