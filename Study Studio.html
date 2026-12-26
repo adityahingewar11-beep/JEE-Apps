@@ -223,12 +223,32 @@
       background-image: var(--select-arrow);
       background-repeat: no-repeat;
       background-position: right 11px center;
+      background-clip: padding-box;
+      opacity: 1;
       cursor: pointer;
     }
 
-    select option, select optgroup {
-      background-color: var(--card);
-      color: var(--text);
+    select,
+    select option,
+    select optgroup {
+      background-color: var(--card) !important;
+      color: var(--text) !important;
+      background-clip: padding-box;
+      opacity: 1;
+    }
+
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] select option,
+    html[data-theme="dark"] select optgroup {
+      background-color: #162036 !important;
+      color: #f1f5f9 !important;
+    }
+
+    html[data-theme="light"] select,
+    html[data-theme="light"] select option,
+    html[data-theme="light"] select optgroup {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
     }
 
     textarea { min-height: 82px; resize: vertical; }
@@ -259,6 +279,7 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
     .badge-red { background: var(--red-soft); color: var(--red); border-color: var(--red); }
     .badge-cyan { background: var(--accent-soft); color: var(--cyan); border-color: var(--cyan); }
+    .badge-star { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
 
     .topic-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .topic-item { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -286,6 +307,7 @@
 
     .solution-box { background: var(--green-soft); border: 1px solid var(--green); border-radius: var(--radius-sm); padding: 12px 14px; margin: 12px 0; font-size: 14px; line-height: 1.55; overflow-x: auto; }
     .quiz-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+    .quiz-actions-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
 
     .loading-question-box { background: var(--bg-elevated); border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 24px 16px; text-align: center; margin: 12px 0; }
 
@@ -428,6 +450,21 @@
           <p class="card-sub" style="margin:0;">No topics added yet (optional if running a full JEE Main / Advanced Mock Test).</p>
         </div>
 
+        <div id="subjectQuotaRow" class="grid-3 mt-2">
+          <div>
+            <label class="field-label" for="quotaPhysics">Physics Qs (Blank = Random)</label>
+            <input type="number" id="quotaPhysics" min="0" max="100" placeholder="Random" />
+          </div>
+          <div>
+            <label class="field-label" for="quotaChemistry">Chemistry Qs (Blank = Random)</label>
+            <input type="number" id="quotaChemistry" min="0" max="100" placeholder="Random" />
+          </div>
+          <div>
+            <label class="field-label" for="quotaMaths">Maths Qs (Blank = Random)</label>
+            <input type="number" id="quotaMaths" min="0" max="100" placeholder="Random" />
+          </div>
+        </div>
+
         <div class="grid-3 mt-3">
           <div>
             <label class="field-label" for="sessionMode">Mode / Mock Pattern</label>
@@ -486,6 +523,28 @@
             ⚡ Start Instantly (AI Recommends Time)
           </button>
           <p id="startStatus" class="card-sub" style="margin:8px 0 0; text-align:center;"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Study Lock (Experimental Stub)</span>
+          <span id="lockStateBadge" class="badge">Unlocked</span>
+        </div>
+        <p class="card-sub">UI-only prototype. Real app/search blocking on Linux Mint requires an external local daemon.</p>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="lockTargetCount">Target Questions to Unlock</label>
+            <input type="number" id="lockTargetCount" min="1" max="100" value="10" />
+          </div>
+          <div>
+            <label class="field-label" for="lockBridgeUrl">Local Bridge Endpoint (Optional)</label>
+            <input type="text" id="lockBridgeUrl" value="http://127.0.0.1:8765/lock" />
+          </div>
+        </div>
+        <div class="flex-row mt-3">
+          <button class="btn btn-cyan btn-sm" onclick="toggleExperimentalLock(true)">Enable Lock Stub</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleExperimentalLock(false)">Release Stub</button>
         </div>
       </div>
     </section>
@@ -557,14 +616,14 @@
 
             <div class="quiz-actions">
               <div class="flex-row">
-                <button class="btn btn-secondary btn-sm" id="prevQBtn" onclick="goQuestion(-1)">← Prev</button>
-                <button class="btn btn-secondary btn-sm" id="nextQBtn" onclick="goQuestion(1)">Next →</button>
-              </div>
-              <div class="flex-row">
                 <button class="btn btn-secondary btn-sm" id="markReviewBtn" onclick="toggleMarkReview()">🚩 Review</button>
                 <button class="btn btn-cyan btn-sm" onclick="askDoubtFromCurrentQ()">💬 Ask Doubt</button>
                 <button class="btn btn-secondary btn-sm hidden" id="showSolBtn" onclick="revealPracticeSolution()">Show Solution</button>
-                <button class="btn btn-success btn-sm" id="submitTestBtn" onclick="finishSession()">Finish & Score</button>
+                <button class="btn btn-success btn-sm" id="submitTestBtn" onclick="confirmFinishSession()">Finish &amp; Score</button>
+              </div>
+              <div class="quiz-actions-right">
+                <button class="btn btn-secondary btn-sm" id="prevQBtn" onclick="goQuestion(-1)">← Prev</button>
+                <button class="btn btn-secondary btn-sm" id="nextQBtn" onclick="goQuestion(1)">Next →</button>
               </div>
             </div>
           </div>
@@ -597,7 +656,7 @@
           <span>Offline Question Ledger</span>
           <button class="btn btn-cyan btn-sm" onclick="exportLedgerPDF()">📄 Export Filtered PDF</button>
         </div>
-        <p class="card-sub">Filter & sort your Right, Wrong, and Unattempted questions by session, date, and count, then export to PDF.</p>
+        <p class="card-sub">Filter &amp; sort your Right, Wrong, Starred, and Unattempted questions by session, date, and count, then export to PDF.</p>
 
         <div class="grid-4 mb-2">
           <div>
@@ -645,6 +704,7 @@
           <button class="btn btn-secondary btn-sm filter-btn" data-filter="right" onclick="setLedgerFilter('right')">✓ Right</button>
           <button class="btn btn-secondary btn-sm filter-btn" data-filter="wrong" onclick="setLedgerFilter('wrong')">✕ Wrong</button>
           <button class="btn btn-secondary btn-sm filter-btn" data-filter="unattempted" onclick="setLedgerFilter('unattempted')">— Unattempted</button>
+          <button class="btn btn-secondary btn-sm filter-btn" data-filter="starred" onclick="setLedgerFilter('starred')">★ Starred</button>
           <button class="btn btn-secondary btn-sm" onclick="resetLedgerFilters()">Reset Filters</button>
         </div>
 
@@ -698,12 +758,12 @@
         <div class="card">
           <div class="card-title">Net Score Trend</div>
           <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
-          <p id="trendFallback" class="card-sub hidden" style="text-align:center; margin-top:8px;">Offline chart fallback active — use Ledger & History below.</p>
+          <p id="trendFallback" class="card-sub hidden" style="text-align:center; margin-top:8px;">Offline chart fallback active — use Ledger &amp; History below.</p>
         </div>
         <div class="card">
           <div class="card-title">Topic Mastery (%)</div>
           <div class="chart-wrap"><canvas id="topicChart"></canvas></div>
-          <p id="topicFallback" class="card-sub hidden" style="text-align:center; margin-top:8px;">Offline chart fallback active — use Ledger & History below.</p>
+          <p id="topicFallback" class="card-sub hidden" style="text-align:center; margin-top:8px;">Offline chart fallback active — use Ledger &amp; History below.</p>
         </div>
       </div>
 
@@ -773,6 +833,7 @@ STRICT SCOPE RULE:
     let paletteGridMode = false;
     let trendChartObj = null;
     let topicChartObj = null;
+    let expLock = { enabled: false, target: 10, completed: 0 };
 
     /* THEME */
     function applyTheme(theme) {
@@ -836,6 +897,7 @@ STRICT SCOPE RULE:
       const isMock = mode === 'mock_mains' || mode === 'mock_advanced';
       document.getElementById('customCountWrap').classList.toggle('hidden', isMock);
       document.getElementById('customMarkingRow').classList.toggle('hidden', isMock);
+      document.getElementById('subjectQuotaRow').classList.toggle('hidden', isMock);
       const info = document.getElementById('mockInfoBox');
       if (mode === 'mock_mains') {
         info.classList.remove('hidden');
@@ -866,9 +928,16 @@ STRICT SCOPE RULE:
       return slots;
     }
 
+    function inferSubject(classLevel) {
+      const c = (classLevel || '').toLowerCase();
+      if (c.includes('chem')) return 'Chemistry';
+      if (c.includes('math')) return 'Maths';
+      return 'Physics';
+    }
+
     function quickAddPreset(name, subject, syllabus) {
       const diff = document.getElementById('topicDiff').value;
-      topics.push({ name, classLevel: `Class 11 (${subject})`, difficulty: diff, syllabus });
+      topics.push({ name, classLevel: `Class 11 (${subject})`, difficulty: diff, syllabus, count: null });
       renderTopics();
     }
 
@@ -879,11 +948,16 @@ STRICT SCOPE RULE:
         name,
         classLevel: document.getElementById('topicClass').value.trim() || 'Class 11',
         difficulty: document.getElementById('topicDiff').value,
-        syllabus: document.getElementById('topicSyllabus').value.trim() || 'Full chapter'
+        syllabus: document.getElementById('topicSyllabus').value.trim() || 'Full chapter',
+        count: null
       });
       document.getElementById('topicName').value = '';
       document.getElementById('topicSyllabus').value = '';
       renderTopics();
+    }
+    function setTopicQuota(index, val) {
+      const n = parseInt(val, 10);
+      topics[index].count = Number.isNaN(n) || n <= 0 ? null : Math.min(100, n);
     }
     function removeTopic(i) { topics.splice(i, 1); renderTopics(); }
     function clearTopics() { topics = []; renderTopics(); }
@@ -900,9 +974,81 @@ STRICT SCOPE RULE:
             <div style="font-weight:700;">${escapeHtml(t.name)}</div>
             <div class="topic-meta">${escapeHtml(t.classLevel)} · ${escapeHtml(t.difficulty)} · ${escapeHtml(t.syllabus)}</div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="removeTopic(${i})">✕</button>
+          <div class="flex-row">
+            <input
+              type="number"
+              min="1"
+              max="100"
+              style="width:86px; min-height:36px; padding:4px 8px; font-size:13px;"
+              placeholder="Rand"
+              value="${t.count ?? ''}"
+              title="Questions for this topic (blank = random)"
+              onchange="setTopicQuota(${i}, this.value)"
+            />
+            <button class="btn btn-danger btn-sm" onclick="removeTopic(${i})">✕</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    function buildCustomBlueprint(totalTarget, marksCorrect, marksWrong) {
+      const slots = [];
+      const subjQuotas = {
+        Physics: Math.max(0, parseInt(document.getElementById('quotaPhysics')?.value, 10) || 0),
+        Chemistry: Math.max(0, parseInt(document.getElementById('quotaChemistry')?.value, 10) || 0),
+        Maths: Math.max(0, parseInt(document.getElementById('quotaMaths')?.value, 10) || 0)
+      };
+
+      topics.forEach(t => {
+        const qty = t.count ? Math.min(t.count, totalTarget - slots.length) : 0;
+        const subj = inferSubject(t.classLevel);
+        for (let k = 0; k < qty; k++) {
+          slots.push({
+            subject: subj, type: 'mcq', maxMarks: marksCorrect, wrongPenalty: marksWrong,
+            topic: t.name, classLevel: t.classLevel, difficulty: t.difficulty, syllabus: t.syllabus
+          });
+        }
+      });
+
+      ['Physics', 'Chemistry', 'Maths'].forEach(subj => {
+        const existing = slots.filter(s => s.subject === subj).length;
+        const needed = Math.max(0, subjQuotas[subj] - existing);
+        const pool = topics.filter(t => inferSubject(t.classLevel) === subj);
+        const fallbackPool = pool.length ? pool : topics;
+        for (let k = 0; k < needed && slots.length < totalTarget; k++) {
+          const t = fallbackPool[k % fallbackPool.length];
+          slots.push({
+            subject: subj, type: 'mcq', maxMarks: marksCorrect, wrongPenalty: marksWrong,
+            topic: t.name, classLevel: t.classLevel, difficulty: t.difficulty, syllabus: t.syllabus
+          });
+        }
+      });
+
+      while (slots.length < totalTarget) {
+        const t = topics[Math.floor(Math.random() * topics.length)];
+        slots.push({
+          subject: inferSubject(t.classLevel), type: 'mcq', maxMarks: marksCorrect, wrongPenalty: marksWrong,
+          topic: t.name, classLevel: t.classLevel, difficulty: t.difficulty, syllabus: t.syllabus
+        });
+      }
+
+      return slots.slice(0, totalTarget);
+    }
+
+    /* EXPERIMENTAL LOCK STUB */
+    async function toggleExperimentalLock(enable) {
+      expLock.enabled = enable;
+      expLock.target = Math.max(1, parseInt(document.getElementById('lockTargetCount').value, 10) || 10);
+      const badge = document.getElementById('lockStateBadge');
+      badge.textContent = enable ? `Locked (${expLock.completed}/${expLock.target})` : 'Unlocked';
+      badge.className = enable ? 'badge badge-amber' : 'badge';
+      const url = document.getElementById('lockBridgeUrl').value.trim();
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: enable, target: expLock.target, os: 'linux-mint' })
+      }).catch(() => {});
     }
 
     async function callGemini(prompt, jsonMode = false, model = 'gemini-3.5-flash-lite', onStatus = null, systemInstruction = null) {
@@ -912,9 +1058,7 @@ STRICT SCOPE RULE:
 
       const candidates = [model, ...GEMINI_FALLBACK_MODELS].filter((m, i, arr) => m && arr.indexOf(m) === i);
       const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: {} };
-      if (systemInstruction) {
-        body.system_instruction = { parts: [{ text: systemInstruction }] };
-      }
+      if (systemInstruction) body.system_instruction = { parts: [{ text: systemInstruction }] };
       if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
 
       let lastError = null;
@@ -1002,12 +1146,8 @@ Return ONLY valid JSON:
       q.maxMarks = slot.maxMarks;
       q.wrongPenalty = slot.wrongPenalty;
       q.recommendedTimeSec = Math.max(25, parseInt(q.recommendedTimeSec, 10) || 90);
-      if (q.type !== 'numerical' && (!q.options || q.options.length < 2)) {
-        q.type = 'numerical';
-      }
-      if (q.type === 'multi' && (!Array.isArray(q.correctIndices) || !q.correctIndices.length)) {
-        q.correctIndices = [q.correctIndex || 0];
-      }
+      if (q.type !== 'numerical' && (!q.options || q.options.length < 2)) q.type = 'numerical';
+      if (q.type === 'multi' && (!Array.isArray(q.correctIndices) || !q.correctIndices.length)) q.correctIndices = [q.correctIndex || 0];
       return q;
     }
 
@@ -1028,7 +1168,7 @@ Return ONLY valid JSON:
         const baseSlots = buildMockBlueprint(mode);
         const diff = mode === 'mock_mains' ? 'JEE Level' : 'Hard';
         blueprint = baseSlots.map(s => {
-          const customT = topics.find(t => t.classLevel.toLowerCase().includes(s.subject.toLowerCase()));
+          const customT = topics.find(t => inferSubject(t.classLevel) === s.subject);
           return {
             ...s,
             topic: customT ? customT.name : `${s.subject} Full Syllabus`,
@@ -1039,21 +1179,7 @@ Return ONLY valid JSON:
         });
       } else {
         const totalTarget = getSelectedQuestionCount();
-        for (let i = 0; i < totalTarget; i++) {
-          const t = topics[i % topics.length];
-          const subj = t.classLevel.toLowerCase().includes('chem') ? 'Chemistry'
-            : t.classLevel.toLowerCase().includes('math') ? 'Maths' : 'Physics';
-          blueprint.push({
-            subject: subj,
-            type: 'mcq',
-            maxMarks: marksCorrect,
-            wrongPenalty: marksWrong,
-            topic: t.name,
-            classLevel: t.classLevel,
-            difficulty: t.difficulty,
-            syllabus: t.syllabus
-          });
-        }
+        blueprint = buildCustomBlueprint(totalTarget, marksCorrect, marksWrong);
       }
 
       const btn = document.getElementById('startBtn');
@@ -1066,28 +1192,14 @@ Return ONLY valid JSON:
 
       try {
         const q1 = await generateSingleQuestion(blueprint[0], 1, blueprint.length, [], model);
-        const defaultRecSec = mode === 'mock_mains' ? 180 * 60 : mode === 'mock_advanced' ? 180 * 60 : q1.recommendedTimeSec * blueprint.length;
+        const defaultRecSec = isMock ? 180 * 60 : q1.recommendedTimeSec * blueprint.length;
 
         session = {
-          id: Date.now(),
-          mode,
-          isMock,
-          blueprint,
-          totalTarget: blueprint.length,
-          model,
+          id: Date.now(), mode, isMock, blueprint, totalTarget: blueprint.length, model,
           marking: { correct: marksCorrect, wrong: marksWrong, skip: marksSkip },
-          questions: [q1],
-          answers: {},
-          reviewed: {},
-          revealed: {},
-          timePerQ: { 0: 0 },
-          currentIdx: 0,
-          elapsedSec: 0,
-          recommendedTotalSec: defaultRecSec,
-          paused: false,
-          waitingForQuestion: false,
-          abortFlag: false,
-          timerId: null
+          questions: [q1], answers: {}, reviewed: {}, revealed: {}, timePerQ: { 0: 0 },
+          currentIdx: 0, elapsedSec: 0, recommendedTotalSec: defaultRecSec,
+          paused: false, waitingForQuestion: false, abortFlag: false, timerId: null
         };
 
         btn.disabled = false;
@@ -1365,6 +1477,18 @@ Return ONLY valid JSON:
       return `${y}-${m}-${day}`;
     }
 
+    function confirmFinishSession() {
+      if (!session) return;
+      const answered = Object.values(session.answers).filter(a =>
+        Array.isArray(a) ? a.length > 0 : (a !== undefined && String(a).trim() !== '')
+      ).length;
+      const loaded = session.questions.filter(Boolean).length;
+      const ok = confirm(
+        `End this test now?\n\nAnswered: ${answered} / ${session.totalTarget}\nLoaded: ${loaded} / ${session.totalTarget}`
+      );
+      if (ok) finishSession();
+    }
+
     function finishSession() {
       if (!session) return;
       session.abortFlag = true;
@@ -1397,7 +1521,7 @@ Return ONLY valid JSON:
           question: q.question, solution: q.solution,
           userAnswerLetter: res.userLabel, correctLetter: res.corrLabel,
           spentSec: session.timePerQ[i] || 0, recommendedTimeSec: q.recommendedTimeSec,
-          status: res.status, marksAwarded: res.marks
+          status: res.status, marksAwarded: res.marks, starred: false
         });
       });
 
@@ -1421,6 +1545,18 @@ Return ONLY valid JSON:
 
       historyData.unshift(record);
       localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
+
+      if (expLock.enabled) {
+        expLock.completed += items.length;
+        const badge = document.getElementById('lockStateBadge');
+        if (expLock.completed >= expLock.target) {
+          expLock.enabled = false;
+          badge.textContent = 'Unlocked (Target Met)';
+          badge.className = 'badge badge-green';
+        } else {
+          badge.textContent = `Locked (${expLock.completed}/${expLock.target})`;
+        }
+      }
 
       document.getElementById('quizActiveState').classList.add('hidden');
       document.getElementById('quizResultsState').classList.remove('hidden');
@@ -1458,6 +1594,31 @@ Return ONLY valid JSON:
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
       renderLedger();
     }
+    function toggleLedgerStar(sessionId, qNum) {
+      const rec = historyData.find(r => String(r.id) === String(sessionId));
+      const item = rec?.items?.find(it => it.qNum === qNum);
+      if (!item) return;
+      item.starred = !item.starred;
+      localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
+      renderLedger();
+    }
+    function deleteLedgerQuestion(sessionId, qNum) {
+      if (!confirm(`Delete Q${qNum} from this saved session?`)) return;
+      const rec = historyData.find(r => String(r.id) === String(sessionId));
+      if (!rec || !Array.isArray(rec.items)) return;
+      rec.items = rec.items.filter(it => it.qNum !== qNum);
+      rec.total = rec.items.length;
+      rec.right = rec.items.filter(it => it.status === 'right').length;
+      rec.wrong = rec.items.filter(it => it.status === 'wrong').length;
+      rec.unattempted = rec.items.filter(it => it.status === 'unattempted').length;
+      rec.netScore = Number(rec.items.reduce((s, it) => s + (it.marksAwarded || 0), 0).toFixed(2));
+      const att = rec.right + rec.wrong;
+      rec.accuracy = att ? Math.round((rec.right / att) * 100) : 0;
+      localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
+      populateLedgerSessionSelect();
+      renderLedger();
+      if (document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+    }
     function renderLedger() {
       const selVal = document.getElementById('ledgerSessionSelect').value;
       const dateVal = document.getElementById('ledgerDateFilter').value;
@@ -1468,11 +1629,7 @@ Return ONLY valid JSON:
       if (dateVal) sessions = sessions.filter(r => (r.isoDate || '') === dateVal);
 
       let allItems = sessions.flatMap((r, sIdx) => (r.items || []).map(it => ({
-        ...it,
-        date: r.date,
-        isoDate: r.isoDate || '',
-        sessionId: r.id,
-        sessionOrder: sIdx
+        ...it, date: r.date, isoDate: r.isoDate || '', sessionId: r.id, sessionOrder: sIdx
       })));
 
       document.getElementById('ledgerRightCount').textContent = allItems.filter(x => x.status === 'right').length;
@@ -1480,7 +1637,9 @@ Return ONLY valid JSON:
       document.getElementById('ledgerSkipCount').textContent = allItems.filter(x => x.status === 'unattempted').length;
       document.getElementById('ledgerAvgTime').textContent = `${allItems.length ? Math.round(allItems.reduce((s, x) => s + (x.spentSec || 0), 0) / allItems.length) : 0}s`;
 
-      let filtered = ledgerFilter === 'all' ? allItems : allItems.filter(x => x.status === ledgerFilter);
+      let filtered = ledgerFilter === 'all' ? allItems
+        : ledgerFilter === 'starred' ? allItems.filter(x => x.starred)
+        : allItems.filter(x => x.status === ledgerFilter);
 
       filtered.sort((a, b) => {
         if (sortVal === 'oldest') return (a.sessionId - b.sessionId) || (a.qNum - b.qNum);
@@ -1510,6 +1669,7 @@ Return ONLY valid JSON:
             <div class="history-top">
               <div class="flex-row">
                 <span class="badge ${badgeClass}">${statusText} (${markStr})</span>
+                ${it.starred ? '<span class="badge badge-star">★ Starred</span>' : ''}
                 <span class="badge badge-cyan">Q${it.qNum} · ${escapeHtml(it.subject || '')} · ${escapeHtml(it.topic)}</span>
               </div>
               <span class="topic-meta">Spent: <strong>${it.spentSec || 0}s</strong> / Rec: ~${it.recommendedTimeSec || 90}s · ${escapeHtml(it.date)}</span>
@@ -1518,7 +1678,9 @@ Return ONLY valid JSON:
             <div class="topic-meta">Your: <strong>${escapeHtml(it.userAnswerLetter)}</strong> · Correct: <strong>${escapeHtml(it.correctLetter)}</strong></div>
             <div class="solution-box" style="margin:4px 0 0;">${escapeHtml(it.solution)}</div>
             <div class="flex-row">
+              <button class="btn btn-secondary btn-sm" onclick="toggleLedgerStar('${it.sessionId}', ${it.qNum})">${it.starred ? '★ Starred' : '☆ Star'}</button>
               <button class="btn btn-cyan btn-sm" onclick="askDoubtFromLedger(${encodeURIComponent(JSON.stringify({ topic: it.topic, question: it.question }))})">💬 Ask AI Doubt</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteLedgerQuestion('${it.sessionId}', ${it.qNum})">🗑 Delete</button>
             </div>
           </div>
         `;
@@ -1570,7 +1732,7 @@ Return ONLY valid JSON:
         const markStr = it.marksAwarded >= 0 ? `+${it.marksAwarded}` : `${it.marksAwarded}`;
         return `
           <div class="print-card">
-            <div class="print-tag">#${idx + 1} · [${it.status.toUpperCase()} ${markStr}] · Q${it.qNum} · ${escapeHtml(it.subject || '')} — ${escapeHtml(it.topic)} (${escapeHtml(it.date)}, ${it.spentSec || 0}s)</div>
+            <div class="print-tag">#${idx + 1} · [${it.status.toUpperCase()} ${markStr}]${it.starred ? ' [STARRED]' : ''} · Q${it.qNum} · ${escapeHtml(it.subject || '')} — ${escapeHtml(it.topic)} (${escapeHtml(it.date)}, ${it.spentSec || 0}s)</div>
             <div style="font-weight:600; margin-bottom:4px;">${escapeHtml(it.question)}</div>
             <div style="font-size:12.5px;">Your Answer: <strong>${escapeHtml(it.userAnswerLetter)}</strong> | Correct: <strong>${escapeHtml(it.correctLetter)}</strong></div>
             <div class="print-sol"><strong>Solution:</strong> ${escapeHtml(it.solution)}</div>
