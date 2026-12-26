@@ -216,6 +216,14 @@
       outline: none;
     }
 
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     select {
       appearance: none;
       -webkit-appearance: none;
@@ -327,7 +335,21 @@
     .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 440px; box-shadow: var(--shadow); }
 
     .history-item { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .history-item.selected-item { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
     .history-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
 
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -654,9 +676,12 @@
       <div class="card">
         <div class="card-title">
           <span>Offline Question Ledger</span>
-          <button class="btn btn-cyan btn-sm" onclick="exportLedgerPDF()">📄 Export Filtered PDF</button>
+          <div class="flex-row">
+            <button class="btn btn-secondary btn-sm" onclick="purgeExpiredRecords(true)">⏳ Check 30d Expiry</button>
+            <button class="btn btn-cyan btn-sm" onclick="exportLedgerPDF()">📄 Export Filtered PDF</button>
+          </div>
         </div>
-        <p class="card-sub">Filter &amp; sort your Right, Wrong, Starred, and Unattempted questions by session, date, and count, then export to PDF.</p>
+        <p class="card-sub">Non-starred records auto-delete after 30 days. Starred questions are kept forever. Use checkboxes to delete multiple questions at once.</p>
 
         <div class="grid-4 mb-2">
           <div>
@@ -706,6 +731,17 @@
           <button class="btn btn-secondary btn-sm filter-btn" data-filter="unattempted" onclick="setLedgerFilter('unattempted')">— Unattempted</button>
           <button class="btn btn-secondary btn-sm filter-btn" data-filter="starred" onclick="setLedgerFilter('starred')">★ Starred</button>
           <button class="btn btn-secondary btn-sm" onclick="resetLedgerFilters()">Reset Filters</button>
+        </div>
+
+        <div class="bulk-bar">
+          <label class="flex-row" style="margin:0; cursor:pointer; font-size:13px; font-weight:600;">
+            <input type="checkbox" id="ledgerSelectAll" onchange="toggleSelectAllLedger(this.checked)" />
+            <span>Select All Visible (<span id="ledgerSelectedCount">0</span> selected)</span>
+          </label>
+          <div class="flex-row">
+            <button class="btn btn-secondary btn-sm" onclick="clearLedgerSelection()">Clear Selection</button>
+            <button class="btn btn-danger btn-sm" id="deleteSelectedBtn" onclick="deleteSelectedLedgerQuestions()" disabled>🗑 Delete Selected</button>
+          </div>
         </div>
 
         <div id="ledgerList"></div>
@@ -809,6 +845,7 @@
     const LS_KEY_HISTORY = 'jee_ss_history_v3';
     const LS_KEY_DOUBTS = 'jee_ss_doubts_v3';
     const LS_KEY_THEME = 'jee_ss_theme';
+    const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
     const GEMINI_FALLBACK_MODELS = [
       'gemini-3.5-flash-lite',
@@ -830,10 +867,79 @@ STRICT SCOPE RULE:
     let session = null;
     let ledgerFilter = 'all';
     let lastFilteredLedgerItems = [];
+    let selectedLedgerKeys = new Set();
     let paletteGridMode = false;
     let trendChartObj = null;
     let topicChartObj = null;
     let expLock = { enabled: false, target: 10, completed: 0 };
+
+    function makeItemKey(sessionId, qNum) {
+      return `${sessionId}::${qNum}`;
+    }
+
+    function getRecordTimestamp(rec) {
+      if (typeof rec.createdAt === 'number' && !Number.isNaN(rec.createdAt)) return rec.createdAt;
+      if (typeof rec.id === 'number' && !Number.isNaN(rec.id)) return rec.id;
+      if (rec.isoDate) {
+        const parsed = Date.parse(`${rec.isoDate}T00:00:00`);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return Date.now();
+    }
+
+    function recalculateRecordStats(rec) {
+      const items = Array.isArray(rec.items) ? rec.items : [];
+      rec.total = items.length;
+      rec.right = items.filter(it => it.status === 'right').length;
+      rec.wrong = items.filter(it => it.status === 'wrong').length;
+      rec.unattempted = items.filter(it => it.status === 'unattempted').length;
+      rec.netScore = Number(items.reduce((s, it) => s + (it.marksAwarded || 0), 0).toFixed(2));
+      const att = rec.right + rec.wrong;
+      rec.accuracy = att ? Math.round((rec.right / att) * 100) : 0;
+      const tb = {};
+      items.forEach(it => {
+        const t = it.topic || 'General';
+        if (!tb[t]) tb[t] = { correct: 0, total: 0 };
+        tb[t].total++;
+        if (it.status === 'right') tb[t].correct++;
+      });
+      rec.topicBreakdown = tb;
+    }
+
+    function purgeExpiredRecords(notifyUser = false) {
+      const cutoff = Date.now() - RETENTION_MS;
+      let removedCount = 0;
+
+      historyData = historyData.filter(rec => {
+        const recTs = getRecordTimestamp(rec);
+        const isExpired = recTs < cutoff;
+        if (!isExpired) return true;
+
+        const items = Array.isArray(rec.items) ? rec.items : [];
+        const keptStarred = items.filter(it => Boolean(it.starred));
+        removedCount += (items.length - keptStarred.length);
+
+        if (keptStarred.length > 0) {
+          rec.items = keptStarred;
+          recalculateRecordStats(rec);
+          return true;
+        }
+        return false;
+      });
+
+      localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
+
+      if (notifyUser) {
+        if (removedCount > 0) {
+          alert(`Auto-deleted ${removedCount} non-starred question record(s) older than 30 days. Starred questions were kept.`);
+        } else {
+          alert('No expired non-starred records found (30-day retention active; starred records are kept).');
+        }
+        populateLedgerSessionSelect();
+        renderLedger();
+        if (document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+      }
+    }
 
     /* THEME */
     function applyTheme(theme) {
@@ -875,8 +981,8 @@ STRICT SCOPE RULE:
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
-      if (tab === 'ledger') { populateLedgerSessionSelect(); renderLedger(); }
-      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'ledger') { purgeExpiredRecords(false); populateLedgerSessionSelect(); renderLedger(); }
+      if (tab === 'analytics') { purgeExpiredRecords(false); renderAnalytics(); }
     }
 
     function toggleCustomQuestionCount() {
@@ -1531,6 +1637,7 @@ Return ONLY valid JSON:
 
       const record = {
         id: session.id,
+        createdAt: now.getTime(),
         date: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
         isoDate: toIsoDate(now),
         mode: session.mode,
@@ -1594,6 +1701,53 @@ Return ONLY valid JSON:
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
       renderLedger();
     }
+    function toggleLedgerSelection(sessionId, qNum, checked) {
+      const key = makeItemKey(sessionId, qNum);
+      if (checked) selectedLedgerKeys.add(key);
+      else selectedLedgerKeys.delete(key);
+      updateLedgerSelectionUI();
+    }
+    function toggleSelectAllLedger(checked) {
+      lastFilteredLedgerItems.forEach(it => {
+        const key = makeItemKey(it.sessionId, it.qNum);
+        if (checked) selectedLedgerKeys.add(key);
+        else selectedLedgerKeys.delete(key);
+      });
+      renderLedger();
+    }
+    function clearLedgerSelection() {
+      selectedLedgerKeys.clear();
+      renderLedger();
+    }
+    function updateLedgerSelectionUI() {
+      const count = selectedLedgerKeys.size;
+      const cntEl = document.getElementById('ledgerSelectedCount');
+      const delBtn = document.getElementById('deleteSelectedBtn');
+      const allBox = document.getElementById('ledgerSelectAll');
+      if (cntEl) cntEl.textContent = count;
+      if (delBtn) delBtn.disabled = count === 0;
+      if (allBox) {
+        const visibleKeys = lastFilteredLedgerItems.map(it => makeItemKey(it.sessionId, it.qNum));
+        allBox.checked = visibleKeys.length > 0 && visibleKeys.every(k => selectedLedgerKeys.has(k));
+      }
+    }
+    function deleteSelectedLedgerQuestions() {
+      if (!selectedLedgerKeys.size) return;
+      if (!confirm(`Delete ${selectedLedgerKeys.size} selected question(s) from saved records?`)) return;
+
+      historyData.forEach(rec => {
+        if (!Array.isArray(rec.items)) return;
+        rec.items = rec.items.filter(it => !selectedLedgerKeys.has(makeItemKey(rec.id, it.qNum)));
+        recalculateRecordStats(rec);
+      });
+      historyData = historyData.filter(rec => Array.isArray(rec.items) && rec.items.length > 0);
+      selectedLedgerKeys.clear();
+
+      localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
+      populateLedgerSessionSelect();
+      renderLedger();
+      if (document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+    }
     function toggleLedgerStar(sessionId, qNum) {
       const rec = historyData.find(r => String(r.id) === String(sessionId));
       const item = rec?.items?.find(it => it.qNum === qNum);
@@ -1607,13 +1761,9 @@ Return ONLY valid JSON:
       const rec = historyData.find(r => String(r.id) === String(sessionId));
       if (!rec || !Array.isArray(rec.items)) return;
       rec.items = rec.items.filter(it => it.qNum !== qNum);
-      rec.total = rec.items.length;
-      rec.right = rec.items.filter(it => it.status === 'right').length;
-      rec.wrong = rec.items.filter(it => it.status === 'wrong').length;
-      rec.unattempted = rec.items.filter(it => it.status === 'unattempted').length;
-      rec.netScore = Number(rec.items.reduce((s, it) => s + (it.marksAwarded || 0), 0).toFixed(2));
-      const att = rec.right + rec.wrong;
-      rec.accuracy = att ? Math.round((rec.right / att) * 100) : 0;
+      selectedLedgerKeys.delete(makeItemKey(sessionId, qNum));
+      recalculateRecordStats(rec);
+      historyData = historyData.filter(r => Array.isArray(r.items) && r.items.length > 0);
       localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(historyData));
       populateLedgerSessionSelect();
       renderLedger();
@@ -1656,6 +1806,7 @@ Return ONLY valid JSON:
       }
 
       lastFilteredLedgerItems = filtered;
+      updateLedgerSelectionUI();
 
       const list = document.getElementById('ledgerList');
       if (!filtered.length) { list.innerHTML = `<p class="card-sub">No questions match these filters in your offline records.</p>`; return; }
@@ -1664,12 +1815,15 @@ Return ONLY valid JSON:
         const badgeClass = it.status === 'right' ? 'badge-green' : it.status === 'wrong' ? 'badge-red' : 'badge-amber';
         const statusText = it.status === 'right' ? '✓ Right' : it.status === 'wrong' ? '✕ Wrong' : '— Unattempted';
         const markStr = it.marksAwarded >= 0 ? `+${it.marksAwarded}` : `${it.marksAwarded}`;
+        const key = makeItemKey(it.sessionId, it.qNum);
+        const isChecked = selectedLedgerKeys.has(key);
         return `
-          <div class="history-item">
+          <div class="history-item ${isChecked ? 'selected-item' : ''}">
             <div class="history-top">
               <div class="flex-row">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleLedgerSelection('${it.sessionId}', ${it.qNum}, this.checked)" aria-label="Select Q${it.qNum}" />
                 <span class="badge ${badgeClass}">${statusText} (${markStr})</span>
-                ${it.starred ? '<span class="badge badge-star">★ Starred</span>' : ''}
+                ${it.starred ? '<span class="badge badge-star">★ Starred (Kept)</span>' : '<span class="badge">30d Auto-Delete</span>'}
                 <span class="badge badge-cyan">Q${it.qNum} · ${escapeHtml(it.subject || '')} · ${escapeHtml(it.topic)}</span>
               </div>
               <span class="topic-meta">Spent: <strong>${it.spentSec || 0}s</strong> / Rec: ~${it.recommendedTimeSec || 90}s · ${escapeHtml(it.date)}</span>
@@ -1883,6 +2037,7 @@ Return ONLY valid JSON:
     function clearHistory() {
       if (!confirm('Clear all offline test history and ledger records?')) return;
       historyData = [];
+      selectedLedgerKeys.clear();
       localStorage.removeItem(LS_KEY_HISTORY);
       renderAnalytics(); populateLedgerSessionSelect(); renderLedger();
     }
@@ -1912,6 +2067,7 @@ Return ONLY valid JSON:
       el.innerHTML = formatMathFallback(el.innerHTML);
     }
 
+    purgeExpiredRecords(false);
     window.addEventListener('load', () => { if (session) renderQuestion(); renderDoubtChat(); });
     applyTheme(localStorage.getItem(LS_KEY_THEME) || 'dark');
     updateNetworkStatus();
