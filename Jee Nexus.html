@@ -343,6 +343,201 @@
     .msg p { margin: 4px 0; }
     .msg ul, .msg ol { margin: 4px 0 6px 20px; }
     .msg .katex-display { overflow-x: auto; padding: 4px 0; }
+
+    body.light {
+      --bg-deep: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border: rgba(99, 102, 241, 0.25);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(139, 92, 246, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(59, 130, 246, 0.12), transparent 45%),
+        var(--bg-deep);
+    }
+    body.light header {
+      background: rgba(255, 255, 255, 0.92);
+    }
+    body.light .brand span[style*="ddd6fe"] {
+      color: #6d28d9 !important;
+      -webkit-text-fill-color: #6d28d9 !important;
+    }
+    body.light .nav-tabs {
+      background: rgba(241, 245, 249, 0.95);
+    }
+    body.light .pill {
+      background: rgba(241, 245, 249, 0.95);
+    }
+    body.light .pill.active {
+      background: rgba(139, 92, 246, 0.18);
+      color: #4c1d95;
+    }
+    body.light .search-input,
+    body.light select.size-select,
+    body.light .chat-input-bar input,
+    body.light .modal input {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    body.light .subtopic-card {
+      background: rgba(248, 250, 252, 0.95);
+    }
+    body.light .tip-box {
+      background: rgba(168, 85, 247, 0.10);
+      color: #4c1d95;
+    }
+    body.light .notes-output {
+      background: #f8fafc;
+      border-color: rgba(59, 130, 246, 0.30);
+    }
+    body.light .notes-output h1 { color: #5b21b6; }
+    body.light .notes-output h2 { color: #1d4ed8; }
+    body.light .notes-output h3 { color: #6d28d9; }
+    body.light .notes-output th { background: rgba(139, 92, 246, 0.14); color: #3b0764; }
+    body.light .msg.ai {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    body.light .chat-input-bar,
+    body.light footer {
+      background: rgba(255, 255, 255, 0.92);
+    }
+    body.light .badge-cls { color: #1d4ed8; background: rgba(59, 130, 246, 0.12); }
+    body.light .badge-both { color: #5b21b6; background: rgba(139, 92, 246, 0.12); }
+    body.light .badge-main { color: #0369a1; background: rgba(56, 189, 248, 0.15); }
+    body.light .badge-adv { color: #be185d; background: rgba(244, 114, 182, 0.15); }
+
+    /* Custom Stylish Checkboxes */
+    .subtopic-title {
+      cursor: pointer;
+      user-select: none;
+    }
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid rgba(167, 139, 250, 0.65);
+      background: rgba(15, 23, 42, 0.75);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .custom-check:hover {
+      border-color: var(--accent-pink);
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.35);
+    }
+    .custom-check::before {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border-left: 2.5px solid #ffffff;
+      border-bottom: 2.5px solid #ffffff;
+      transform: rotate(-45deg) scale(0);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-top: -2px;
+    }
+    .custom-check:checked {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
+      transform: scale(1.05);
+    }
+    .custom-check:checked::before {
+      transform: rotate(-45deg) scale(1);
+    }
+    .subtopic-card.is-checked {
+      border-color: rgba(139, 92, 246, 0.58);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.14));
+    }
+    .subtopic-card.is-checked .subtopic-label-text {
+      color: #c4b5fd;
+    }
+    body.light .custom-check {
+      background: #ffffff;
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    body.light .subtopic-card.is-checked {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.10));
+    }
+    body.light .subtopic-card.is-checked .subtopic-label-text {
+      color: #5b21b6;
+    }
+
+    /* Selected Topics View */
+    .selected-container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .selected-group-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    body.light .selected-group-title {
+      color: #1d4ed8;
+    }
+    .selected-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(9, 14, 32, 0.72);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    body.light .selected-item {
+      background: #f8fafc;
+    }
+    .selected-item-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .selected-item-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .notes-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-mini {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--text-muted);
+    }
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -352,13 +547,17 @@
 <body>
 
   <header>
-    <div class="brand">✦ JEE Nexus v2 <span style="font-size:0.74rem;opacity:0.85;">Main + Advanced</span> <span style="font-size:0.74rem;color:#ddd6fe;-webkit-text-fill-color:#ddd6fe;font-weight:500;">• Made by Aditya Hingewar</span></div>
+    <div class="brand">✦ JEE Nexus v2 <span style="font-size:0.74rem;opacity:0.85;">Main + Advanced • Study Only</span> <span style="font-size:0.74rem;color:#ddd6fe;-webkit-text-fill-color:#ddd6fe;font-weight:500;">• Made by Aditya Hingewar</span></div>
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchTab('syllabus')">Syllabus & Notes</button>
+      <button class="tab-btn" onclick="switchTab('selected')">Selected <span id="selected-tab-count" style="opacity:0.85;">(0)</span></button>
       <button class="tab-btn" onclick="switchTab('doubts')">AI Doubts</button>
     </div>
     <div class="header-actions">
       <span id="overall-progress" style="font-size:0.82rem;color:var(--text-muted);">0% Done</span>
+      <button class="btn btn-ghost" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light theme">☀ Light</button>
+      <button class="btn btn-ghost" onclick="clearAllSelections()" title="Uncheck all completed topics">✕ Clear All</button>
+      <select id="header-model-select" class="size-select" onchange="onModelChange(this.value)" title="Select Gemini model (auto-fallback if unavailable)"></select>
       <button class="btn btn-ghost" onclick="openSettings()">⚙ API Key</button>
     </div>
   </header>
@@ -386,6 +585,24 @@
       </div>
     </section>
 
+    <section id="view-selected" class="view">
+      <div class="selected-container">
+        <div class="card">
+          <div class="topic-header">
+            <div>
+              <h2 style="font-size:1.35rem;">Selected Topics</h2>
+              <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;" id="selected-summary">0 topics selected across Physics, Chemistry & Mathematics</div>
+            </div>
+            <div class="note-controls">
+              <button class="btn btn-ghost" onclick="exportAllNotesPdf()">📄 Export All Notes PDF</button>
+              <button class="btn btn-ghost" onclick="clearAllSelections()">✕ Clear All</button>
+            </div>
+          </div>
+          <div id="selected-list" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-doubts" class="view">
       <div class="card chat-container" style="padding:0;">
         <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
@@ -409,11 +626,13 @@
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal">
       <h3>Connect Gemini AI</h3>
-      <p>Paste your Gemini API key (saved locally in your browser's localStorage) to generate notes in Ultra Short, Short, or Detailed mode.</p>
+      <p>Paste your Gemini API key (saved locally in your browser's localStorage) and pick a preferred model. If that model is unavailable, JEE Nexus automatically falls back through the others.</p>
       <input type="password" id="api-key-input" placeholder="AIza..." />
+      <label for="model-select-modal" style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Preferred Gemini Model</label>
+      <select id="model-select-modal" class="size-select" style="width:100%;margin-bottom:14px;"></select>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
-        <button class="btn" onclick="saveApiKey()">Save Key</button>
+        <button class="btn" onclick="saveApiKey()">Save Settings</button>
       </div>
     </div>
   </div>
@@ -710,22 +929,239 @@
       }
     };
 
+    const MODEL_OPTIONS = [
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite" },
+      { id: "gemini-3-flash-preview", label: "Gemini 3 Flash Preview" },
+      { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
+      { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite" },
+      { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+      { id: "gemini-1.5-flash", label: "Gemini 1.5 Flash" }
+    ];
+
     let state = {
       subject: "Physics",
       trackFilter: "ALL",
       topicId: "p-1",
       noteSize: localStorage.getItem("jee_note_size") || "short",
+      model: localStorage.getItem("jee_gemini_model") || MODEL_OPTIONS[0].id,
       checked: JSON.parse(localStorage.getItem("jee_checked_v2") || "{}"),
       notes: JSON.parse(localStorage.getItem("jee_notes_v2") || "{}"),
-      apiKey: localStorage.getItem("gemini_api_key") || ""
+      apiKey: localStorage.getItem("gemini_api_key") || "",
+      theme: localStorage.getItem("jee_theme") || "dark"
     };
+
+    
+    function applyTheme() {
+      const isLight = state.theme === "light";
+      document.body.classList.toggle("light", isLight);
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) btn.textContent = isLight ? "🌙 Dark" : "☀ Light";
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      localStorage.setItem("jee_theme", state.theme);
+      applyTheme();
+    populateModelSelects();
+    }
+
+    function clearAllSelections() {
+      if (!Object.keys(state.checked).some(k => state.checked[k])) return;
+      if (!confirm("Clear all checked selections across Physics, Chemistry, and Maths?")) return;
+      state.checked = {};
+      localStorage.setItem("jee_checked_v2", JSON.stringify(state.checked));
+      renderSidebar();
+      renderTopicDetail();
+      renderSelectedView();
+    }
+
+    
+    function getTopicTitleByKey(key) {
+      for (const [subj, topics] of Object.entries(SYLLABUS)) {
+        for (const t of topics) {
+          if (t.id === key) return { subject: subj, chapter: t.title, title: t.title };
+          const idx = t.subtopics.findIndex((_, i) => `${t.id}-${i}` === key);
+          if (idx !== -1) return { subject: subj, chapter: t.title, title: t.subtopics[idx].name };
+        }
+      }
+      return { subject: "JEE", chapter: "", title: key };
+    }
+
+    function jumpToTopic(subj, topicId) {
+      state.subject = subj;
+      state.topicId = topicId;
+      document.querySelectorAll(".subject-pills .pill").forEach(p => {
+        p.classList.toggle("active", p.textContent.trim().startsWith(subj === "Mathematics" ? "Maths" : subj));
+      });
+      switchTab("syllabus");
+      renderSidebar();
+      renderTopicDetail();
+    }
+
+    function renderSelectedView() {
+      const container = document.getElementById("selected-list");
+      const summary = document.getElementById("selected-summary");
+      if (!container || !summary) return;
+
+      let totalSelected = 0;
+      let html = "";
+
+      for (const [subj, topics] of Object.entries(SYLLABUS)) {
+        const items = [];
+        topics.forEach(t => {
+          t.subtopics.forEach((sub, idx) => {
+            const key = `${t.id}-${idx}`;
+            if (state.checked[key]) {
+              items.push({ key, topic: t, subName: sub.name });
+            }
+          });
+        });
+        if (!items.length) continue;
+        totalSelected += items.length;
+        html += `<div class="selected-group-title">${subj} <span class="badge badge-both">${items.length}</span></div>`;
+        items.forEach(item => {
+          const hasNote = !!state.notes[item.key];
+          html += `
+            <div class="selected-item">
+              <div class="selected-item-main">
+                <input type="checkbox" class="custom-check" checked onchange="toggleCheck('${item.key}')" title="Unselect topic" />
+                <div>
+                  <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(item.subName)}</div>
+                  <div class="selected-item-sub">${escapeHtml(item.topic.title)} • Class ${item.topic.cls} • ${item.topic.track}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${hasNote ? `<button class="btn btn-ghost btn-mini" onclick="exportSingleNotePdf('${item.key}')">📄 PDF</button>` : ""}
+                <button class="btn btn-ghost btn-mini" onclick="jumpToTopic('${subj}', '${item.topic.id}')">Open →</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      summary.textContent = `${totalSelected} topic${totalSelected === 1 ? "" : "s"} selected across Physics, Chemistry & Mathematics`;
+      container.innerHTML = totalSelected
+        ? html
+        : `<div class="empty-state">No topics selected yet. Check off subtopics in the <strong>Syllabus & Notes</strong> tab to see them here!</div>`;
+    }
+
+    function openPrintableNotesWindow(docTitle, sections) {
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Popup blocked! Please allow popups to export PDF.");
+        return;
+      }
+      const sectionsHtml = sections.map(s => `
+        <section class="pdf-section">
+          <div class="pdf-meta">${escapeHtml(s.meta)}</div>
+          <h2 class="pdf-title">${escapeHtml(s.title)}</h2>
+          <div class="pdf-body">${renderMarkdownAndMath(s.text)}</div>
+        </section>
+      `).join('<hr class="pdf-divider" />');
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(docTitle)}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"><\/script>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0f172a; margin: 28px 34px; line-height: 1.55; font-size: 13.5px; }
+    .pdf-header { border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; }
+    .pdf-header h1 { margin: 0; font-size: 20px; color: #312e81; }
+    .pdf-header span { font-size: 11px; color: #475569; }
+    .pdf-meta { font-size: 11px; font-weight: 700; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pdf-title { margin: 4px 0 10px; font-size: 17px; color: #1e3a8a; }
+    .pdf-body h1 { font-size: 16px; color: #312e81; margin: 12px 0 6px; }
+    .pdf-body h2 { font-size: 14.5px; color: #1d4ed8; margin: 12px 0 6px; }
+    .pdf-body h3 { font-size: 13.5px; color: #4c1d95; margin: 10px 0 4px; }
+    .pdf-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+    .pdf-body th, .pdf-body td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .pdf-body th { background: #ede9fe; color: #3b0764; }
+    .pdf-divider { border: none; border-top: 1px dashed #cbd5e1; margin: 22px 0; }
+    .pdf-footer { margin-top: 28px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    @media print { .no-print { display: none; } body { margin: 14mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:14px;text-align:right;">
+    <button onclick="window.print()" style="background:#4f46e5;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Save / Print PDF</button>
+  </div>
+  <div class="pdf-header">
+    <h1>${escapeHtml(docTitle)}</h1>
+    <span>JEE Nexus • Made by Aditya Hingewar</span>
+  </div>
+  ${sectionsHtml}
+  <div class="pdf-footer">Generated with JEE Nexus • Made by Aditya Hingewar</div>
+  <script>
+    window.addEventListener("load", function() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
+          ],
+          throwOnError: false
+        });
+      }
+      setTimeout(function() { window.print(); }, 450);
+    });
+  <\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function exportSingleNotePdf(key) {
+      const entry = state.notes[key];
+      if (!entry) return alert("No generated note found for this topic yet.");
+      const text = typeof entry === "string" ? entry : entry.text;
+      const sizeLabel = typeof entry === "string" ? "Notes" : (NOTE_SIZE_CONFIG[entry.size]?.label || entry.size);
+      const info = getTopicTitleByKey(key);
+      openPrintableNotesWindow(`JEE Notes — ${info.title}`, [{
+        meta: `${info.subject}${info.chapter && info.chapter !== info.title ? " • " + info.chapter : ""} • ${sizeLabel}`,
+        title: info.title,
+        text
+      }]);
+    }
+
+    function exportAllNotesPdf() {
+      const keys = Object.keys(state.notes).filter(k => {
+        const entry = state.notes[k];
+        const text = typeof entry === "string" ? entry : entry?.text;
+        return text && !text.startsWith("Generating ") && !text.startsWith("⚠ ");
+      });
+      if (!keys.length) return alert("Generate at least one AI note first before exporting.");
+      const sections = keys.map(k => {
+        const entry = state.notes[k];
+        const text = typeof entry === "string" ? entry : entry.text;
+        const sizeLabel = typeof entry === "string" ? "Notes" : (NOTE_SIZE_CONFIG[entry.size]?.label || entry.size);
+        const info = getTopicTitleByKey(k);
+        return {
+          meta: `${info.subject}${info.chapter && info.chapter !== info.title ? " • " + info.chapter : ""} • ${sizeLabel}`,
+          title: info.title,
+          text
+        };
+      });
+      openPrintableNotesWindow("JEE Nexus — All Generated Notes", sections);
+    }
 
     function switchTab(tab) {
       document.querySelectorAll(".tab-btn").forEach((b, i) => {
-        b.classList.toggle("active", (tab === "syllabus" && i === 0) || (tab === "doubts" && i === 1));
+        b.classList.toggle("active",
+          (tab === "syllabus" && i === 0) ||
+          (tab === "selected" && i === 1) ||
+          (tab === "doubts" && i === 2)
+        );
       });
       document.getElementById("view-syllabus").classList.toggle("active", tab === "syllabus");
+      document.getElementById("view-selected").classList.toggle("active", tab === "selected");
       document.getElementById("view-doubts").classList.toggle("active", tab === "doubts");
+      if (tab === "selected") renderSelectedView();
       updateDoubtContext();
     }
 
@@ -808,6 +1244,8 @@
       });
       const pct = total ? Math.round((done / total) * 100) : 0;
       document.getElementById("overall-progress").textContent = `${pct}% Done (${done}/${total})`;
+      const badge = document.getElementById("selected-tab-count");
+      if (badge) badge.textContent = `(${done})`;
     }
 
     function toggleCheck(key) {
@@ -815,6 +1253,7 @@
       localStorage.setItem("jee_checked_v2", JSON.stringify(state.checked));
       renderSidebar();
       renderTopicDetail();
+      renderSelectedView();
     }
 
     function onSizeChange(val) {
@@ -853,7 +1292,8 @@
       if (!entry) return "";
       const text = typeof entry === "string" ? entry : entry.text;
       const sizeLabel = typeof entry === "string" ? "" : ` [${NOTE_SIZE_CONFIG[entry.size]?.label || entry.size}]`;
-      return `<div class="notes-output" data-note-key="${escapeHtml(key)}"><div class="notes-meta">AI Revision Notes${escapeHtml(sizeLabel)}</div><div class="notes-body">${renderMarkdownAndMath(text)}</div></div>`;
+      const safeKey = key.replace(/'/g, "\\'");
+      return `<div class="notes-output" data-note-key="${escapeHtml(key)}"><div class="notes-header-row"><div class="notes-meta" style="margin-bottom:0;">AI Revision Notes${escapeHtml(sizeLabel)}</div><button class="btn btn-ghost btn-mini" onclick="exportSingleNotePdf('${safeKey}')">📄 Export PDF</button></div><div class="notes-body">${renderMarkdownAndMath(text)}</div></div>`;
     }
 
     function renderTopicDetail() {
@@ -888,11 +1328,11 @@
         const key = `${topic.id}-${idx}`;
         const isChecked = !!state.checked[key];
         html += `
-          <div class="subtopic-card">
+          <div class="subtopic-card ${isChecked ? "is-checked" : ""}">
             <div class="subtopic-top">
               <label class="subtopic-title">
-                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck('${key}')" />
-                <span>${sub.name}</span>
+                <input type="checkbox" class="custom-check" ${isChecked ? "checked" : ""} onchange="toggleCheck('${key}')" />
+                <span class="subtopic-label-text">${sub.name}</span>
               </label>
               <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.78rem;"
                 onclick="generateNotes('${key}', '${sub.name.replace(/'/g, "\\'")}', false)">
@@ -914,23 +1354,102 @@
       return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    async function callGemini(prompt) {
+    function populateModelSelects() {
+      const ids = ["header-model-select", "model-select-modal"];
+      ids.forEach(elId => {
+        const sel = document.getElementById(elId);
+        if (!sel) return;
+        sel.innerHTML = MODEL_OPTIONS.map(m =>
+          `<option value="${m.id}" ${state.model === m.id ? "selected" : ""}>${m.label}</option>`
+        ).join("");
+      });
+    }
+
+    function onModelChange(val) {
+      state.model = val;
+      localStorage.setItem("jee_gemini_model", val);
+      populateModelSelects();
+    }
+
+    function isFallbackStatus(status, errText) {
+      if ([404, 429, 500, 502, 503, 504].includes(status)) return true;
+      const lower = String(errText || "").toLowerCase();
+      return lower.includes("not found") || lower.includes("not supported") || lower.includes("unavailable") || lower.includes("quota");
+    }
+
+    
+    const STUDY_GUARDRAIL_SYSTEM_INSTRUCTION = `You are JEE Nexus, a strictly study-focused academic assistant.
+NON-NEGOTIABLE RULES:
+1. NEVER refuse, deflect, or gatekeep ANY study-related question under any circumstances — including JEE Main/Advanced, Physics, Chemistry, Mathematics, NCERT, derivations, formulas, numericals, exam prep, homework, coding/CS concepts for exams, study schedules, and conceptual doubts.
+2. ONLY decline requests that are clearly non-study / off-topic (e.g., gossip, celebrity news, movie/game spoilers, dating advice, memes, shopping/prices, personal non-academic errands, politics/finance trivia unrelated to coursework).
+3. When declining a clearly non-study request, respond briefly in one sentence redirecting the user to ask a study-related question.
+4. When a prompt is ambiguous or touches both study and non-study elements, ALWAYS answer the study portion thoroughly and never refuse it.`;
+
+    function isClearlyOffTopicNonStudy(text) {
+      const q = String(text || "").trim().toLowerCase();
+      if (!q) return false;
+      const studySignals = [
+        "jee", "neet", "exam", "syllabus", "chapter", "topic", "formula", "derive", "derivation",
+        "proof", "theorem", "equation", "solve", "numerical", "problem", "question", "mcq", "pyq",
+        "physics", "chemistry", "math", "maths", "mathematics", "organic", "inorganic", "physical",
+        "calculus", "integral", "derivative", "matrix", "vector", "kinematics", "mechanics",
+        "electrostatics", "optics", "thermodynamics", "mole", "kinetics", "equilibrium", "ncert",
+        "study", "revision", "notes", "concept", "explain", "homework", "assignment", "lab"
+      ];
+      if (studySignals.some(w => q.includes(w))) return false;
+
+      const nonStudyPatterns = [
+        /\b(movie|film|netflix|anime|song|lyrics|spotify|phonk|gamer|gaming|gta|minecraft|roblox|free fire)\b/,
+        /\b(dating|crush|girlfriend|boyfriend|relationship|gossip|celebrity|horoscope|zodiac)\b/,
+        /\b(buy|price|coupon|discount|shopping|amazon|flipkart|iphone|laptop deal)\b/,
+        /\b(joke|meme|roast|prank|weather today|who won the match|cricket score|football score)\b/
+      ];
+      return nonStudyPatterns.some(rx => rx.test(q));
+    }
+
+    async function callGemini(prompt, onFallback) {
       if (!state.apiKey) {
         openSettings();
         throw new Error("Please add your Gemini API key first.");
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (!res.ok) {
-        const err = await res.text();
-        throw new Error(`API error (${res.status}): ${err}`);
+      const orderedModels = [
+        state.model,
+        ...MODEL_OPTIONS.map(m => m.id).filter(id => id !== state.model)
+      ];
+      const errors = [];
+
+      for (let i = 0; i < orderedModels.length; i++) {
+        const modelId = orderedModels[i];
+        if (i > 0 && typeof onFallback === "function") {
+          onFallback(orderedModels[i - 1], modelId);
+        }
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: STUDY_GUARDRAIL_SYSTEM_INSTRUCTION }] },
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            errors.push(`${modelId} (${res.status})`);
+            if (isFallbackStatus(res.status, errText) && i < orderedModels.length - 1) {
+              continue;
+            }
+            throw new Error(`API error (${res.status}) on ${modelId}: ${errText}`);
+          }
+          const data = await res.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+          return { text, modelUsed: modelId, fellBack: i > 0 };
+        } catch (err) {
+          if (i === orderedModels.length - 1) {
+            throw new Error(errors.length ? `All models failed (${errors.join(", ")}). Last: ${err.message}` : err.message);
+          }
+        }
       }
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
     }
 
     async function generateNotes(key, title, isFullTopic) {
@@ -944,8 +1463,12 @@ Target: ${state.subject} ${isFullTopic ? "chapter" : "subtopic"}: "${title}".
 Length mode: ${cfg.instruction}`;
 
       try {
-        const text = await callGemini(prompt);
-        state.notes[key] = { size, text };
+        const res = await callGemini(prompt, (failedModel, nextModel) => {
+          state.notes[key] = { size, text: `${failedModel} unavailable — retrying automatically with ${nextModel}...` };
+          renderTopicDetail();
+        });
+        const noteSuffix = res.fellBack ? `\n\n> *Auto-fallback used: generated with **${res.modelUsed}** (preferred: ${size ? state.model : "auto"}).*` : "";
+        state.notes[key] = { size, text: res.text + noteSuffix };
         localStorage.setItem("jee_notes_v2", JSON.stringify(state.notes));
       } catch (e) {
         state.notes[key] = { size, text: "⚠ " + e.message };
@@ -959,6 +1482,10 @@ Length mode: ${cfg.instruction}`;
       if (!q) return;
       input.value = "";
       appendMsg(q, "user");
+      if (isClearlyOffTopicNonStudy(q)) {
+        appendMsg("I only answer study-related questions (such as JEE Physics, Chemistry, Maths, concepts, and problem-solving). Please ask a study question.", "ai");
+        return;
+      }
       const loader = appendMsg("Thinking...", "ai");
 
       const t = getCurrentTopic();
@@ -967,7 +1494,11 @@ Answer clearly and concisely, flagging any formula or trap:
 ${q}`;
 
       try {
-        setMsgContent(loader, await callGemini(prompt), "ai");
+        const res = await callGemini(prompt, (failedModel, nextModel) => {
+          setMsgContent(loader, `${failedModel} unavailable — retrying with ${nextModel}...`, "ai");
+        });
+        const suffix = res.fellBack ? `\n\n*Answered via fallback model: ${res.modelUsed}*` : "";
+        setMsgContent(loader, res.text + suffix, "ai");
       } catch (e) {
         setMsgContent(loader, "⚠ " + e.message, "ai");
       }
@@ -995,16 +1526,32 @@ ${q}`;
     function clearChat() {
       document.getElementById("chat-messages").innerHTML = `<div class="msg ai">Chat cleared. Ask your next JEE doubt!</div>`;
     }
-    function openSettings() { document.getElementById("api-key-input").value = state.apiKey; document.getElementById("settings-modal").classList.add("open"); }
+    function openSettings() {
+      document.getElementById("api-key-input").value = state.apiKey;
+      populateModelSelects();
+      document.getElementById("settings-modal").classList.add("open");
+    }
     function closeSettings() { document.getElementById("settings-modal").classList.remove("open"); }
-    function saveApiKey() { state.apiKey = document.getElementById("api-key-input").value.trim(); localStorage.setItem("gemini_api_key", state.apiKey); closeSettings(); }
+    function saveApiKey() {
+      state.apiKey = document.getElementById("api-key-input").value.trim();
+      const modalModel = document.getElementById("model-select-modal")?.value;
+      if (modalModel) {
+        state.model = modalModel;
+        localStorage.setItem("jee_gemini_model", state.model);
+      }
+      localStorage.setItem("gemini_api_key", state.apiKey);
+      populateModelSelects();
+      closeSettings();
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       typesetMath(document.getElementById("topic-detail"));
       typesetMath(document.getElementById("chat-messages"));
     });
+    applyTheme();
     renderSidebar();
     renderTopicDetail();
+    renderSelectedView();
   </script>
 </body>
 </html>
