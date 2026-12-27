@@ -857,7 +857,7 @@ STRICT SCOPE RULE:
       badge.className = online ? 'badge badge-green' : 'badge badge-amber';
       banner.classList.toggle('visible', !online);
     }
-    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('online', () => { updateNetworkStatus(); waitAndRenderActiveMath(15); });
     window.addEventListener('offline', updateNetworkStatus);
 
     function getApiKey() { return (localStorage.getItem(LS_KEY_API) || '').trim(); }
@@ -875,6 +875,10 @@ STRICT SCOPE RULE:
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
+      if (tab === 'quiz' && session) { requestAnimationFrame(() => renderQuestion()); }
+      if (tab === 'doubt') { requestAnimationFrame(() => renderDoubtChat()); }
+      if (tab === 'quiz' && session) { requestAnimationFrame(() => renderQuestion()); }
+      if (tab === 'doubt') { requestAnimationFrame(() => renderDoubtChat()); }
       if (tab === 'ledger') { populateLedgerSessionSelect(); renderLedger(); }
       if (tab === 'analytics') renderAnalytics();
     }
@@ -1902,17 +1906,38 @@ Return ONLY valid JSON:
     }
     function renderMathIn(el) {
       if (!el) return;
-      if (typeof renderMathInElement === 'function') {
+      if (typeof window.renderMathInElement === 'function') {
         try {
-          renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
-          el.innerHTML = el.innerHTML.replace(/([a-zA-Z0-9\)\]])\^(\{[^}]+\}|[a-zA-Z0-9]+)/g, (_, b, e) => `${b}<sup>${e.replace(/[{}]/g, '')}</sup>`);
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false,
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+          });
           return;
         } catch (e) {}
       }
       el.innerHTML = formatMathFallback(el.innerHTML);
     }
 
-    window.addEventListener('load', () => { if (session) renderQuestion(); renderDoubtChat(); });
+    function waitAndRenderActiveMath(retries = 25) {
+      if (typeof window.renderMathInElement === 'function') {
+        if (session) renderQuestion();
+        renderDoubtChat();
+        if (document.getElementById('view-ledger').classList.contains('active')) renderLedger();
+        return;
+      }
+      if (retries > 0) setTimeout(() => waitAndRenderActiveMath(retries - 1), 120);
+    }
+    window.addEventListener('load', () => {
+      if (session) renderQuestion();
+      renderDoubtChat();
+      waitAndRenderActiveMath();
+    });
     applyTheme(localStorage.getItem(LS_KEY_THEME) || 'dark');
     updateNetworkStatus();
     onSessionModeChange();
