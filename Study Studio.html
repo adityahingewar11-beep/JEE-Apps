@@ -311,10 +311,17 @@
 
     .loading-question-box { background: var(--bg-elevated); border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 24px 16px; text-align: center; margin: 12px 0; }
 
-    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; }
-    .chat-msg { padding: 10px 13px; border-radius: 12px; font-size: 14px; line-height: 1.55; max-width: 92%; word-break: break-word; overflow-x: auto; white-space: pre-wrap; }
-    .chat-msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
-    .chat-msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .chat-box { display: flex; flex-direction: column; gap: 12px; max-height: 62vh; min-height: 220px; overflow-y: auto; overflow-x: hidden; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+    .chat-msg { flex-shrink: 0; display: block; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.65; max-width: 92%; width: fit-content; min-width: 0; overflow-wrap: break-word; word-break: normal; overflow-x: auto; box-sizing: border-box; }
+    .chat-msg.user { align-self: flex-end; background: var(--accent); color: #fff; white-space: pre-wrap; }
+    .chat-msg.ai { align-self: stretch; max-width: 100%; width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .chat-msg.ai p { margin: 0 0 8px; }
+    .chat-msg.ai p:last-child { margin-bottom: 0; }
+    .chat-msg.ai h3, .chat-msg.ai h4 { margin: 8px 0 4px; font-size: 15px; color: var(--cyan); }
+    .chat-msg.ai ul, .chat-msg.ai ol { margin: 4px 0 8px 20px; padding: 0; }
+    .chat-msg.ai li { margin-bottom: 4px; }
+    .chat-msg.ai hr { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+    .chat-msg.ai code { background: var(--bg-elevated); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
 
     .stat-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
     .stat-val { font-size: 21px; font-weight: 800; color: var(--cyan); margin-bottom: 2px; }
@@ -332,7 +339,7 @@
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
     .spinner { width: 15px; height: 15px; border: 2px solid var(--border); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -877,8 +884,6 @@ STRICT SCOPE RULE:
       document.getElementById('view-' + tab).classList.add('active');
       if (tab === 'quiz' && session) { requestAnimationFrame(() => renderQuestion()); }
       if (tab === 'doubt') { requestAnimationFrame(() => renderDoubtChat()); }
-      if (tab === 'quiz' && session) { requestAnimationFrame(() => renderQuestion()); }
-      if (tab === 'doubt') { requestAnimationFrame(() => renderDoubtChat()); }
       if (tab === 'ledger') { populateLedgerSessionSelect(); renderLedger(); }
       if (tab === 'analytics') renderAnalytics();
     }
@@ -1055,13 +1060,16 @@ STRICT SCOPE RULE:
       }).catch(() => {});
     }
 
-    async function callGemini(prompt, jsonMode = false, model = 'gemini-3.5-flash-lite', onStatus = null, systemInstruction = null) {
+    async function callGemini(prompt, jsonMode = false, model = 'gemini-3.5-flash-lite', onStatus = null, systemInstruction = null, multiTurnContents = null) {
       const apiKey = getApiKey();
       if (!apiKey) { openKeyModal(); throw new Error('Save your Gemini API key first.'); }
       if (!navigator.onLine) throw new Error('Offline: Connect to internet to generate new AI questions/doubts.');
 
       const candidates = [model, ...GEMINI_FALLBACK_MODELS].filter((m, i, arr) => m && arr.indexOf(m) === i);
-      const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: {} };
+      const contentsPayload = Array.isArray(multiTurnContents) && multiTurnContents.length
+        ? multiTurnContents
+        : [{ parts: [{ text: prompt }] }];
+      const body = { contents: contentsPayload, generationConfig: {} };
       if (systemInstruction) body.system_instruction = { parts: [{ text: systemInstruction }] };
       if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
 
@@ -1760,12 +1768,51 @@ Return ONLY valid JSON:
       return nonStudySignals.test(combined);
     }
 
+    function formatAiMarkdown(rawText) {
+      // Protect LaTeX blocks and inline math before escaping HTML
+      const mathTokens = [];
+      let protectedText = String(rawText ?? '').replace(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g, (match) => {
+        const idx = mathTokens.length;
+        mathTokens.push(match);
+        return `@@MATH_${idx}@@`;
+      });
+
+      let html = escapeHtml(protectedText);
+      html = html.replace(/^###\s+(.+)$/gm, '<h4>$1</h4>');
+      html = html.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+      html = html.replace(/^---$/gm, '<hr>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      html = html.replace(/(?:^|\n)([-*]\s+.+(?:\n[-*]\s+.+)*)/g, (block) => {
+        const items = block.trim().split('\n').map(line => `<li>${line.replace(/^[-*]\s+/, '')}</li>`).join('');
+        return `\n<ul>${items}</ul>`;
+      });
+      html = html
+        .split(/\n{2,}/)
+        .map(part => {
+          const t = part.trim();
+          if (!t) return '';
+          if (/^<(h3|h4|ul|ol|hr)/.test(t)) return t;
+          return `<p>${t.replace(/\n/g, '<br>')}</p>`;
+        })
+        .join('');
+
+      html = html.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)] || '');
+      return html;
+    }
+
     function renderDoubtChat() {
       const box = document.getElementById('doubtChatBox');
-      if (!doubtMessages.length) { box.innerHTML = `<div class="chat-msg ai">Hi Aditya! Ask any study-related Physics, Chemistry, or Maths doubt here.</div>`; return; }
-      box.innerHTML = doubtMessages.map(m => `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${escapeHtml(m.text)}</div>`).join('');
+      if (!doubtMessages.length) { box.innerHTML = `<div class="chat-msg ai"><p>Hi Aditya! Ask any study-related Physics, Chemistry, or Maths doubt here.</p></div>`; return; }
+      box.innerHTML = doubtMessages.map(m => {
+        if (m.role === 'user') {
+          return `<div class="chat-msg user">${escapeHtml(m.text)}</div>`;
+        }
+        return `<div class="chat-msg ai">${formatAiMarkdown(m.text)}</div>`;
+      }).join('');
       box.scrollTop = box.scrollHeight;
       renderMathIn(box);
+      box.scrollTop = box.scrollHeight;
     }
     function clearDoubtChat() { doubtMessages = []; localStorage.removeItem(LS_KEY_DOUBTS); renderDoubtChat(); }
     function askDoubtFromCurrentQ() {
@@ -1801,13 +1848,22 @@ Return ONLY valid JSON:
       btn.disabled = true; status.textContent = 'Solving...';
       try {
         const selectedModel = document.getElementById('geminiModel').value || 'gemini-3.5-flash-lite';
-        const prompt = `Student Level: ${level}\nTopic: ${topic || 'General Study'}\nDoubt: ${text}`;
+        const contextPrefix = `[Level: ${level} | Topic: ${topic || 'General Study'}]\n`;
+        const recentHistory = doubtMessages.slice(-12).map((m, i, arr) => {
+          const isLastUser = i === arr.length - 1 && m.role === 'user';
+          return {
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: isLastUser ? contextPrefix + m.text : m.text }]
+          };
+        });
+        const prompt = `${contextPrefix}Doubt: ${text}`;
         const { text: reply, modelUsed } = await callGemini(
           prompt,
           false,
           selectedModel,
           (msg) => { status.textContent = msg; },
-          DOUBT_SYSTEM_INSTRUCTION
+          DOUBT_SYSTEM_INSTRUCTION,
+          recentHistory
         );
         const suffix = modelUsed !== selectedModel ? `\n\n(Answered via fallback: ${modelUsed})` : '';
         doubtMessages.push({ role: 'ai', text: reply + suffix });
